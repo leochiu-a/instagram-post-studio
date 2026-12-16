@@ -4,6 +4,20 @@ handle: "@leo.web.dev"
 timestamp: "3 min ago"
 theme: "dark"
 created: "2026-12-16T12:00:00.000Z"
+caption: |-
+  Next.js 專案裡總有一兩支 API 特別吃 CPU。想換成 Go 來寫，以前得多養一個服務，build 和部署也要另外弄一套。
+
+  Next.js 16.5 多了實驗性的 route.go，檔案丟進 app/ 就能用 Go 寫 API，其他頁面照樣是 TypeScript。官方測 200 個請求，累計 CPU 時間從 23.4 秒降到 4.5 秒。不過公告沒說測的是哪支 API、用什麼機器，數字先參考就好。
+
+  它還在實驗階段，正式環境先別急著搬。
+
+  proxy.go 怎麼寫，這篇沒有細講，想看的話公告連結在留言。
+
+  你的專案裡有哪支 API 會想先改成 Go？
+
+  #nextjs #golang #typescript #webdev #前端開發 #後端開發 #網頁開發
+comment: |-
+  官方公告：https://nextjs.org/blog/native-languages-in-nextjs
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
@@ -27,7 +41,7 @@ cta:
 
 ## route.go
 
-Next.js 16.5 在 12/2 發布，多了實驗性的 `route.go`。
+Next.js 16.5 在 12/2 推出實驗性的 `route.go`。
 
 檔案放在 `app/` 底下任何位置都可以，路由規則跟 `route.ts` 一樣，`GET`、`POST` 直接寫成 function。它用的是 Go 標準函式庫的 `net/http`，不用再裝框架。
 
