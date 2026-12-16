@@ -45,7 +45,7 @@ cta:
 （通常是來源連結），都放在 `cta` 前面、用 `|-` 多行區塊，studio 存檔不會動到它們。
 `pnpm publish-ig <slug> --dry-run` 看預覽；拿掉 `--dry-run` 是真的公開發布，
 只有使用者自己能按。圖裡有 AI 生成的就加 `aiGenerated: true`，發布時會向 Instagram
-標示。`instagram` 欄位是發布後自動寫的，不要手動加。
+標示。`instagram` 與 `published` 是發布後自動寫的（手動發的由使用者在 studio 填），不要自己加。
 
 檔名由 `title` 轉出來（`slugify`）：轉小寫、空白與底線變 `-`、中文原樣保留、
 其餘符號刪掉，所以 `harness 驗證用` → `harness-驗證用.md`，網址是

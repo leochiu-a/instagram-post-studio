@@ -1,0 +1,38 @@
+import type { PostFileMeta } from "./post-file";
+
+/** Instagram 的上限 */
+export const MAX_CAPTION = 2200;
+
+/** studio 可以改的發布資訊。created 與 aiGenerated 只在檔案裡改 */
+export const PUBLICATION_FIELDS = ["caption", "comment", "instagram", "published"] as const;
+export type Publication = Pick<PostFileMeta, (typeof PUBLICATION_FIELDS)[number]>;
+
+export type PublishState = "draft" | "pending" | "published";
+
+export const PUBLISH_LABEL: Record<PublishState, string> = {
+  draft: "未發布",
+  pending: "待確認",
+  published: "已發布",
+};
+
+/** studio 的標示與 publish-ig 的防重發看同一個判斷，不會畫面寫已發布、指令卻又發一次 */
+export function publishState({ instagram, published }: PostFileMeta): PublishState {
+  if (instagram.startsWith("pending:")) return "pending";
+  return instagram || published ? "published" : "draft";
+}
+
+/** instagram 欄位也可能是 pending:<id> 或 media:<id>，只有網址才能點 */
+export const publishedUrl = ({ instagram }: PostFileMeta) =>
+  /^https?:\/\//.test(instagram) ? instagram : null;
+
+const pad = (value: number, length = 2) => String(value).padStart(length, "0");
+
+/** ISO → datetime-local 的值（本地時間、到分鐘）。空的或認不得的時間是空字串 */
+export function toLocalInput(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : "");

@@ -1,5 +1,6 @@
 import type { PostFileMeta } from "../post-file";
 import type { createPostFiles } from "../post-files";
+import { MAX_CAPTION, publishState } from "../publication";
 import { readEnv } from "./env";
 import { createInstagram, InstagramError } from "./graph";
 import { createTempImages } from "./r2";
@@ -20,20 +21,22 @@ export interface PublishOptions {
   pollMs: number;
 }
 
-const MAX_CAPTION = 2200;
 const MAX_HASHTAGS = 30;
 const MAX_MENTIONS = 20;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 /** 輸出圖片之前就能擋的，先擋，不用等瀏覽器跑完 */
 function checkMeta(meta: PostFileMeta) {
-  if (meta.instagram.startsWith("pending:")) {
+  const state = publishState(meta);
+  if (state === "pending") {
     throw new Error(
       "上次發布沒有等到結果，先到 Instagram 確認。沒有發出去的話，刪掉檔案裡的 instagram 欄位再重跑",
     );
   }
-  if (meta.instagram) {
-    throw new Error(`這篇已經發布過：${meta.instagram}。真的要重發，先刪掉檔案裡的 instagram 欄位`);
+  if (state === "published") {
+    throw new Error(
+      `這篇已經發布過：${meta.instagram || meta.published}。真的要重發，先刪掉檔案裡的 instagram 與 published 欄位`,
+    );
   }
   if (meta.caption.length > MAX_CAPTION) {
     throw new Error(`caption 有 ${meta.caption.length} 字，上限是 2,200 字`);
@@ -106,10 +109,11 @@ export async function publishPost(options: PublishOptions): Promise<void> {
       throw new Error(`${error.message}。貼文有可能已經發出，先到 Instagram 確認再重跑`);
     });
 
+    const published = new Date().toISOString();
     // 從這裡開始貼文已經公開：後面任何一步失敗都只提醒，不能丟例外讓人以為要重發
     const permalink = await instagram.permalink(mediaId).catch(() => `media:${mediaId}`);
     log(`已發布 → ${permalink}`);
-    await files.updateMeta(slug, { instagram: permalink }).catch((error: Error) => {
+    await files.updateMeta(slug, { instagram: permalink, published }).catch((error: Error) => {
       log(`⚠ 寫不回貼文檔案（${error.message}），請自己加上 instagram: "${permalink}"`);
     });
     if (meta.comment) {

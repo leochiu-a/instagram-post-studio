@@ -5,6 +5,7 @@ import {
   emptyDraft,
   emptyMeta,
   parsePostFile,
+  type PostEntry,
   type PostFileMeta,
   serializePostFile,
   slugify,
@@ -59,14 +60,14 @@ export function createPostFiles(root: string) {
   const imagesDir = join(root, IMAGES_DIR);
   const postPath = (slug: string) => join(postsDir, `${assertSlug(slug)}.md`);
 
-  async function read(slug: string): Promise<{ post: Post; meta: PostFileMeta }> {
+  async function read(slug: string): Promise<PostEntry> {
     const path = postPath(slug);
     if (!(await exists(path))) throw new StoreError(`找不到貼文：${slug}`, 404);
     return parsePostFile(slug, await readFile(path, "utf8"));
   }
 
   /** 清單：新的在前。排序鍵是 frontmatter 的 created，不是檔案的 mtime。 */
-  async function list(): Promise<Post[]> {
+  async function list(): Promise<PostEntry[]> {
     if (!(await exists(postsDir))) return [];
     const names = await readdir(postsDir);
     const entries = await Promise.all(
@@ -75,18 +76,28 @@ export function createPostFiles(root: string) {
         .map((name) => read(name.slice(0, -3)).catch(() => null)),
     );
     return entries
-      .filter((entry): entry is { post: Post; meta: PostFileMeta } => entry !== null)
-      .toSorted((a, b) => b.meta.created.localeCompare(a.meta.created))
-      .map((entry) => entry.post);
+      .filter((entry): entry is PostEntry => entry !== null)
+      .toSorted((a, b) => b.meta.created.localeCompare(a.meta.created));
   }
 
   /**
    * 存檔只會蓋掉已經存在的貼文；新的一律走 create。
    * 少了這道檢查，一個打錯的 slug 就會憑空長出一個檔案。
+   *
+   * meta 只收有改的欄位，其餘照磁碟上那份：studio 開著的時候 publish-ig 可能剛寫完
+   * 網址，整份蓋回去會把它洗掉，下次就會重複發布。
    */
-  async function write(slug: string, post: Post): Promise<Post> {
+  async function write(
+    slug: string,
+    post: Post,
+    changes: Partial<PostFileMeta> = {},
+  ): Promise<Post> {
     const { meta } = await read(slug);
-    await writeFile(postPath(slug), serializePostFile({ ...post, id: slug }, meta), "utf8");
+    await writeFile(
+      postPath(slug),
+      serializePostFile({ ...post, id: slug }, { ...meta, ...changes }),
+      "utf8",
+    );
     return { ...post, id: slug };
   }
 
@@ -100,7 +111,7 @@ export function createPostFiles(root: string) {
    * 檔名由標題決定，撞名就加序號。之後改標題不會改檔名 ——
    * 網址與圖片資料夾都掛在它身上，重新命名等於把每一張圖的路徑都弄丟。
    */
-  async function create(title: string, draft?: string): Promise<Post> {
+  async function create(title: string, draft?: string): Promise<PostEntry> {
     await mkdir(postsDir, { recursive: true });
 
     const base = slugify(title);
@@ -118,7 +129,7 @@ export function createPostFiles(root: string) {
       ),
       "utf8",
     );
-    return (await read(slug)).post;
+    return read(slug);
   }
 
   /** 刪貼文連它整個圖片資料夾一起收掉，public/ 才不會一直長。 */

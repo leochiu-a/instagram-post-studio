@@ -1,4 +1,5 @@
 import { type createPostFiles, StoreError } from "./post-files";
+import { type Publication, PUBLICATION_FIELDS } from "./publication";
 import type { Post, Slide, ThemeName } from "./types";
 
 /**
@@ -51,6 +52,19 @@ function asPost(value: unknown): Post {
   return post;
 }
 
+/** 有改的發布資訊。沒帶的欄位就是沒改，不認得的欄位丟掉 */
+function asPublication(value: unknown): Partial<Publication> {
+  const source = (value ?? {}) as Record<string, unknown>;
+  const changes: Partial<Publication> = {};
+  for (const name of PUBLICATION_FIELDS) {
+    const field = source[name];
+    if (field === undefined) continue;
+    if (typeof field !== "string") badRequest(`${name} 要是字串`);
+    changes[name] = field;
+  }
+  return changes;
+}
+
 export function listPosts(files: Files): Promise<Response> {
   return respond(async () => Response.json(await files.list()));
 }
@@ -67,7 +81,7 @@ export function createPost(request: Request, files: Files): Promise<Response> {
 export function savePost(slug: string, request: Request, files: Files): Promise<Response> {
   return respond(async () => {
     const body = await readJson(request);
-    return Response.json(await files.write(slug, asPost(body.post)));
+    return Response.json(await files.write(slug, asPost(body.post), asPublication(body.meta)));
   });
 }
 

@@ -83,7 +83,9 @@ test("照順序建立輪播、發布、補留言，最後清掉暫存圖", async
   ]);
 
   expect(output).toContain("https://www.instagram.com/p/fake/");
-  expect((await metaOf(slug)).instagram).toBe("https://www.instagram.com/p/fake/");
+  const meta = await metaOf(slug);
+  expect(meta.instagram).toBe("https://www.instagram.com/p/fake/");
+  expect(Math.abs(Date.now() - Date.parse(meta.published))).toBeLessThan(60_000);
   expect(ig.calls.filter((call) => call.method === "PUT")).toHaveLength(3);
   expect(ig.fetched.map(String)).toEqual(["one", "two", "three"]);
   // 發布之前不能先刪，發布之後要刪乾淨
@@ -238,6 +240,12 @@ test("發過的貼文再跑一次會擋下來", async ({ ig, publish }) => {
   const { error } = await publish();
   expect(error).toContain("已經發布過");
   expect(ig.calls).toHaveLength(before);
+});
+
+test("在 studio 手動填了發布時間的貼文也會擋下來", async ({ ig, slug, publish }) => {
+  await files.updateMeta(slug, { published: "2026-12-01T04:00:00.000Z" });
+  expect((await publish()).error).toContain("已經發布過");
+  expect(ig.calls).toEqual([]);
 });
 
 test("留言失敗只提醒，貼文照樣記成已發布", async ({ ig, slug, publish }) => {

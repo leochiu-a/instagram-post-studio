@@ -6,6 +6,7 @@ import {
   FileTextIcon,
   LayersIcon,
   MoonIcon,
+  SendIcon,
   SlidersHorizontalIcon,
   SunIcon,
 } from "lucide-react";
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EditorMarkdown } from "@/components/editor-markdown";
+import { EditorPublication } from "@/components/editor-publication";
 import { AddSlideButtons, EditorSlides, slideOps } from "@/components/editor-slides";
 import { PanelResizer } from "@/components/panel-resizer";
 import { PreviewList } from "@/components/preview-list";
@@ -50,6 +52,7 @@ const THEMES: { value: ThemeName; label: string; icon: typeof MoonIcon }[] = [
 const PANELS = [
   { value: "markdown", label: "Markdown", icon: FileTextIcon },
   { value: "slides", label: "逐頁", icon: LayersIcon },
+  { value: "publication", label: "發布", icon: SendIcon },
   { value: "settings", label: "設定", icon: SlidersHorizontalIcon },
 ] as const;
 
@@ -106,7 +109,7 @@ function PanelLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function PostEditor({ postId }: { postId: string }) {
-  const { post, update, setSlides } = usePost(postId);
+  const { post, meta, update, updateMeta, setSlides } = usePost(postId);
   const hydrated = useHydrated();
   const [panel, setPanel] = usePanel();
   const { width: panelWidth, resize } = usePanelWidth();
@@ -347,6 +350,13 @@ export function PostEditor({ postId }: { postId: string }) {
                     ))}
                   </ToggleGroup>
                 </Field>
+              </>
+            )}
+
+            {panel === "publication" && (
+              <>
+                <PanelLabel>發布</PanelLabel>
+                <EditorPublication meta={meta} onChange={updateMeta} />
               </>
             )}
 

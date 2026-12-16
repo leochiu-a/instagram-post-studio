@@ -5,10 +5,14 @@ import { toast } from "sonner";
 import { request } from "./api-client";
 import { removeImages } from "./image-upload";
 import { renumber, toMarkdown } from "./markdown";
+import type { PostEntry, PostFileMeta } from "./post-file";
+import type { Publication } from "./publication";
 import type { Post, Slide } from "./types";
 
 export interface PostCollection {
   posts: Record<string, Post>;
+  /** 發布資訊，跟 posts 同一組 key */
+  metas: Record<string, PostFileMeta>;
   /** 清單的顯示順序，最新的在最前面 */
   order: string[];
   /** 第一次讀完 content/posts 了沒。false 的時候不能顯示「找不到貼文」 */
@@ -22,7 +26,7 @@ export interface PostCollection {
  * 寫入是「先改記憶體、再非同步存檔」：編輯器每打一個字都會呼叫 update()，
  * 等 round-trip 回來才更新畫面會直接卡住輸入。
  */
-let collection: PostCollection = { posts: {}, order: [], loaded: false };
+let collection: PostCollection = { posts: {}, metas: {}, order: [], loaded: false };
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -39,6 +43,11 @@ function subscribe(listener: () => void) {
 
 const FLUSH_DELAY = 600;
 const dirty = new Set<string>();
+/**
+ * 改過、還沒確定存好的發布資訊。只送這些欄位（原因見 post-files 的 write），
+ * 而且存檔成功才清掉，所以前後兩次存檔交錯時不會掉欄位。
+ */
+const dirtyMeta = new Map<string, Partial<Publication>>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 function schedule() {
@@ -55,13 +64,16 @@ async function flush(keepalive = false) {
     ids.map(async (id) => {
       const post = collection.posts[id];
       if (!post) return;
+      const meta = dirtyMeta.get(id);
       try {
         await request(`/api/posts/${encodeURIComponent(id)}`, {
           method: "PUT",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ post }),
+          body: JSON.stringify({ post, meta }),
           keepalive,
         });
+        // 存檔途中又改了的話，Map 裡已經是另一份，留給下一次
+        if (dirtyMeta.get(id) === meta) dirtyMeta.delete(id);
       } catch (error) {
         // 留在 dirty 裡，下一次編輯或關閉頁面時會再試一次
         dirty.add(id);
@@ -72,8 +84,8 @@ async function flush(keepalive = false) {
 }
 
 /** 記憶體先更新、畫面先動，再排程存檔 */
-function commit(next: Omit<PostCollection, "loaded">, changed?: string) {
-  collection = { ...next, loaded: collection.loaded };
+function commit(next: Partial<Omit<PostCollection, "loaded">>, changed?: string) {
+  collection = { ...collection, ...next };
   if (changed) {
     dirty.add(changed);
     schedule();
@@ -90,10 +102,14 @@ async function load() {
   loading = true;
 
   try {
-    const data = await request<Post[]>("/api/posts");
+    const data = await request<PostEntry[]>("/api/posts");
     const posts: Record<string, Post> = {};
-    for (const post of data) posts[post.id] = post;
-    collection = { posts, order: data.map((post) => post.id), loaded: true };
+    const metas: Record<string, PostFileMeta> = {};
+    for (const { post, meta } of data) {
+      posts[post.id] = post;
+      metas[post.id] = meta;
+    }
+    collection = { posts, metas, order: data.map(({ post }) => post.id), loaded: true };
   } catch (error) {
     toast.error("讀取貼文失敗", { description: (error as Error).message });
     // 照樣標成 loaded：否則編輯器會永遠停在載入中，連錯誤都看不到
@@ -131,20 +147,21 @@ export function useHydrated() {
 }
 
 export function usePostList() {
-  const { posts, order } = useCollection();
+  const { posts, metas, order } = useCollection();
 
   /**
    * 檔名由 server 決定（標題轉 slug、撞名加序號），所以新增是等 round-trip
    * 回來才拿得到 id —— 這是這裡唯一一個不能樂觀更新的操作。
    */
   const addPost = useCallback(async (title = "未命名貼文", draft?: string) => {
-    const post = await request<Post>("/api/posts", {
+    const { post, meta } = await request<PostEntry>("/api/posts", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ title, draft }),
     });
     commit({
       posts: { ...collection.posts, [post.id]: post },
+      metas: { ...collection.metas, [post.id]: meta },
       order: [post.id, ...collection.order],
     });
     return post.id;
@@ -154,6 +171,7 @@ export function usePostList() {
     const rest = { ...collection.posts };
     delete rest[id];
     dirty.delete(id);
+    dirtyMeta.delete(id);
     commit({
       posts: rest,
       order: collection.order.filter((each) => each !== id),
@@ -166,27 +184,32 @@ export function usePostList() {
   }, []);
 
   return {
-    posts: order.map((id) => posts[id]).filter((post): post is Post => Boolean(post)),
+    entries: order.filter((id) => posts[id]).map((id) => ({ post: posts[id], meta: metas[id] })),
     addPost,
     removePost,
   };
 }
 
 export function usePost(id: string) {
-  const { posts } = useCollection();
+  const { posts, metas } = useCollection();
   const post = posts[id];
+  const meta = metas[id];
 
   const update = useCallback(
     (changes: Partial<Omit<Post, "id">>) => {
       const target = collection.posts[id];
       if (!target) return;
-      commit(
-        {
-          posts: { ...collection.posts, [id]: { ...target, ...changes } },
-          order: collection.order,
-        },
-        id,
-      );
+      commit({ posts: { ...collection.posts, [id]: { ...target, ...changes } } }, id);
+    },
+    [id],
+  );
+
+  const updateMeta = useCallback(
+    (changes: Partial<Publication>) => {
+      const target = collection.metas[id];
+      if (!target) return;
+      dirtyMeta.set(id, { ...dirtyMeta.get(id), ...changes });
+      commit({ metas: { ...collection.metas, [id]: { ...target, ...changes } } }, id);
     },
     [id],
   );
@@ -219,5 +242,5 @@ export function usePost(id: string) {
     [update, id],
   );
 
-  return { post, update, setSlides };
+  return { post, meta, update, updateMeta, setSlides };
 }

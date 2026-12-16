@@ -45,7 +45,7 @@ cta:
 ```
 
 frontmatter 只放 Markdown 表達不了的東西：帳號、配色、結尾 CTA 頁的那幾個欄位，
-以及發到 Instagram 用的 `caption`、`comment`、`instagram`（見〈發到 Instagram〉）。
+以及發到 Instagram 用的 `caption`、`comment`、`instagram`、`published`（見〈發到 Instagram〉）。
 **頁面本身不存** —— 讀檔時用 [`parseMarkdown`](src/lib/markdown.ts) 現算，所以不會有
 「檔案寫著 A、另一份快取寫著 B」這種對不起來的狀況。
 
@@ -124,8 +124,10 @@ pnpm publish-ig <slug>             # 看過預覽、輸入 y 之後才會上傳�
 ```
 
 要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
-[`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`，`comment` 會在發布後
-自動補成第一則留言；`aiGenerated: true` 會向 Instagram 標示有 AI 生成的圖；`instagram` 是發布後自動寫回的網址，有值就不會再發一次。
+[`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`（也可以在編輯器的「發布」面板改），`comment` 會在發布後
+自動補成第一則留言；`aiGenerated: true` 會向 Instagram 標示有 AI 生成的圖；`instagram` 與 `published` 是發布後
+自動寫回的網址與時間，手動發的就在「發布」面板自己填；任一個有值就不會再發一次，清單上也會標成「已發布」。
+指令發完之後，已經開著的 studio 要重新整理才看得到。
 
 Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。
 

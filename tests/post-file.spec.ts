@@ -36,3 +36,50 @@ test("在 studio 改完存檔，caption、留言與 IG 連結都還在", async (
   const { meta } = parsePostFile(id, await readSource(id));
   expect(meta).toMatchObject({ caption: CAPTION, comment: COMMENT, aiGenerated: true, instagram });
 });
+
+test("在發布面板填的內容會存檔，清單標成已發布", async ({ page, app }) => {
+  const { id, title } = await app.seed();
+  const instagram = "https://www.instagram.com/p/abc/";
+  const published = "2026-12-01T20:30";
+
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "發布" }).click();
+  const panel = page.locator("#editor-panel");
+  await expect(panel.getByText("未發布")).toBeVisible();
+
+  await panel.getByLabel("發布時間").fill(published);
+  await panel.getByLabel("貼文連結").fill(instagram);
+  await panel.getByLabel("Caption").fill(CAPTION);
+  await panel.getByLabel("第一則留言").fill(COMMENT);
+  await expect(panel.getByText("已發布")).toBeVisible();
+  await expect(panel.getByRole("link", { name: "在 Instagram 開啟" })).toHaveAttribute(
+    "href",
+    instagram,
+  );
+
+  await expect
+    .poll(async () => parsePostFile(id, await readSource(id)).meta)
+    .toMatchObject({
+      caption: CAPTION,
+      comment: COMMENT,
+      instagram,
+      published: new Date(published).toISOString(),
+    });
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: `開啟「${title}」（已發布）` })).toBeVisible();
+});
+
+test("studio 開著時 publish-ig 寫回的網址，不會被之後的編輯洗掉", async ({ page, app }) => {
+  const { id } = await app.seed();
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "發布" }).click();
+
+  const instagram = "https://www.instagram.com/p/abc/";
+  await files.updateMeta(id, { instagram, published: "2026-12-01T04:00:00.000Z" });
+  await page.getByLabel("Caption").fill(CAPTION);
+
+  await expect
+    .poll(async () => parsePostFile(id, await readSource(id)).meta)
+    .toMatchObject({ caption: CAPTION, instagram, published: "2026-12-01T04:00:00.000Z" });
+});

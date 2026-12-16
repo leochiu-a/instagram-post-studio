@@ -29,8 +29,11 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { SAMPLE } from "@/lib/markdown";
 import { useHydrated, usePostList } from "@/lib/post-store";
+import { PUBLISH_LABEL, publishState, toLocalInput } from "@/lib/publication";
 import { CANVAS } from "@/lib/theme";
 import { useFitScale } from "@/lib/use-fit-scale";
+import { cn } from "@/lib/utils";
+import type { PostFileMeta } from "@/lib/post-file";
 import type { Post } from "@/lib/types";
 
 /** 格子裡的封面：直接縮放真正的版型，不另外做一套假的預覽 */
@@ -60,8 +63,24 @@ function Cover({ post }: { post: Post }) {
   );
 }
 
+/** 封面右上角的發布標示。還沒發的不標，格線上才一眼看得出哪些發了 */
+function PublishBadge({ meta }: { meta: PostFileMeta }) {
+  const state = publishState(meta);
+  if (state === "draft") return null;
+  return (
+    <span
+      className={cn(
+        "rounded px-1.5 py-0.5 text-[0.65rem] font-medium text-white",
+        state === "published" ? "bg-emerald-700" : "bg-amber-700",
+      )}
+    >
+      {PUBLISH_LABEL[state]}
+    </span>
+  );
+}
+
 export function PostList() {
-  const { posts, addPost, removePost } = usePostList();
+  const { entries, addPost, removePost } = usePostList();
   const hydrated = useHydrated();
   /**
    * 等待確認的那一篇。刪除會把 .md 跟它整個圖片資料夾一起收掉，沒有還原，
@@ -101,7 +120,7 @@ export function PostList() {
             <EmptyTitle>讀取貼文…</EmptyTitle>
           </EmptyHeader>
         </Empty>
-      ) : posts.length === 0 ? (
+      ) : entries.length === 0 ? (
         <Empty className="flex-1 py-24">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -132,19 +151,22 @@ export function PostList() {
           真正需要細節時 hover 才浮出來。
         */
         <ul className="grid grid-cols-3 gap-0.5 p-0.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
-          {posts.map((post) => (
+          {entries.map(({ post, meta }) => (
             <li key={post.id} className="group relative">
               <Link
                 href={`/post/${post.id}`}
-                aria-label={`開啟「${post.title}」`}
+                aria-label={`開啟「${post.title}」（${PUBLISH_LABEL[publishState(meta)]}）`}
                 className="focus-visible:ring-ring/50 rounded-xs relative block overflow-hidden outline-none focus-visible:z-10 focus-visible:ring-3"
               >
                 <Cover post={post} />
 
                 {/* IG 用一個疊圖示標示多圖貼文，這裡直接把頁數寫出來 */}
-                <span className="pointer-events-none absolute top-1.5 right-1.5 rounded bg-black/55 px-1.5 py-0.5 font-mono text-[0.65rem] text-white tabular-nums backdrop-blur-sm">
-                  {String(post.slides.length).padStart(2, "0")}
-                </span>
+                <div className="pointer-events-none absolute top-1.5 right-1.5 flex gap-1">
+                  <PublishBadge meta={meta} />
+                  <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-[0.65rem] text-white tabular-nums backdrop-blur-sm">
+                    {String(post.slides.length).padStart(2, "0")}
+                  </span>
+                </div>
 
                 {/*
                   資訊層。桌機 hover 才浮出；觸控沒有 hover，就一直留著。
@@ -155,6 +177,11 @@ export function PostList() {
                   <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
                     {post.theme === "dark" ? "DARK" : "LIGHT"} · {post.handle}
                   </p>
+                  {meta.published && (
+                    <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
+                      發布 {toLocalInput(meta.published).replace("T", " ")}
+                    </p>
+                  )}
                 </div>
               </Link>
 

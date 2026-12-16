@@ -16,7 +16,7 @@ const DELIMITER = "---";
 export interface PostFileMeta {
   /** 清單排序用。建立時寫進去之後就不再動它 —— 用 mtime 的話每打一個字就會跳到最前面。 */
   created: string;
-  /** 發到 Instagram 的內文與發布後自動補的第一則留言。studio 不顯示，直接在檔案裡改 */
+  /** 發到 Instagram 的內文與發布後自動補的第一則留言 */
   caption: string;
   comment: string;
   /** 貼文裡有 AI 生成的圖：發布時向 Instagram 標示 */
@@ -26,6 +26,14 @@ export interface PostFileMeta {
    * media:<貼文 id>。只要有值，publish-ig 就會擋下來，不會重複發布
    */
   instagram: string;
+  /** 發布時間（ISO）。publish-ig 發完自動寫，手動發的在 studio 自己填 */
+  published: string;
+}
+
+/** 一個檔案讀進來的全部內容 */
+export interface PostEntry {
+  post: Post;
+  meta: PostFileMeta;
 }
 
 /** 只有 created 的 meta，新貼文與測試共用 */
@@ -35,6 +43,7 @@ export const emptyMeta = (created: string): PostFileMeta => ({
   comment: "",
   aiGenerated: false,
   instagram: "",
+  published: "",
 });
 
 /** 多行文字用 YAML 的 | 區塊寫，檔案裡看到的就是發出去的樣子 */
@@ -76,7 +85,7 @@ function split(source: string): { frontmatter: string; body: string } {
   };
 }
 
-export function parsePostFile(id: string, source: string): { post: Post; meta: PostFileMeta } {
+export function parsePostFile(id: string, source: string): PostEntry {
   const { frontmatter, body } = split(source);
   const data = (frontmatter ? parseYaml(frontmatter) : null) ?? {};
   const meta = typeof data === "object" ? (data as Record<string, unknown>) : {};
@@ -106,6 +115,7 @@ export function parsePostFile(id: string, source: string): { post: Post; meta: P
       comment: text(meta.comment).trimEnd(),
       aiGenerated: meta.aiGenerated === true,
       instagram: text(meta.instagram),
+      published: text(meta.published),
     },
   };
 }
@@ -123,6 +133,7 @@ export function serializePostFile(post: Post, meta: PostFileMeta): string {
       ...(meta.comment && { comment: block(meta.comment) }),
       ...(meta.aiGenerated && { aiGenerated: true }),
       ...(meta.instagram && { instagram: meta.instagram }),
+      ...(meta.published && { published: meta.published }),
       ...(cta && {
         cta: {
           subhead: cta.subhead,
