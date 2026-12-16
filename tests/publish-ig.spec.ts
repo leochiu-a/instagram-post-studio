@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { expect, test as base } from "./posts";
 import { startFakeInstagram } from "./fake-instagram";
 import { publishPost, type PublishOptions } from "../src/lib/instagram/publish";
@@ -91,27 +91,6 @@ test("照順序建立輪播、發布、補留言，最後清掉暫存圖", async
   expect(ig.stored.size).toBe(0);
 });
 
-test("發布後換成新 token 寫回 .env.local，其他行不動", async ({ ig, publish }, testInfo) => {
-  const envFile = testInfo.outputPath(".env.local");
-  const before = `# 我的註解\n${await readFile(envFile, "utf8")}\n`;
-  await writeFile(envFile, before);
-  const { output, error } = await publish();
-  expect(error).toBe("");
-  expect(ig.refreshed).toEqual([TOKEN]);
-  expect(await readFile(envFile, "utf8")).toBe(before.replace(TOKEN, "IGAA-new-token"));
-  expect(output).not.toContain("IGAA-new-token");
-});
-
-test("token 換不了只提醒，貼文照樣算發布成功", async ({ ig, slug, publish }, testInfo) => {
-  ig.failures.set("/refresh_access_token", { status: 400, message: `too new: ${TOKEN}` });
-  const { output, error } = await publish();
-  expect(error).toBe("");
-  expect(output).toContain("token 沒有延長");
-  expect(output).not.toContain(TOKEN);
-  expect((await metaOf(slug)).instagram).toBe("https://www.instagram.com/p/fake/");
-  expect(await readFile(testInfo.outputPath(".env.local"), "utf8")).toContain(TOKEN);
-});
-
 test("標了 aiGenerated 的貼文，只在輪播本身帶 AI 標示", async ({ ig, slug, publish }) => {
   await files.updateMeta(slug, { aiGenerated: true });
   const { output, error } = await publish();
@@ -125,6 +104,18 @@ test("標了 aiGenerated 的貼文，只在輪播本身帶 AI 標示", async ({ 
     true,
   ]);
 });
+
+for (const usernames of [[], ["leo.web.dev", "another"]]) {
+  test(`token 能用的帳號有 ${usernames.length} 個：分不出要發哪個就停下來`, async ({
+    ig,
+    publish,
+  }) => {
+    ig.state.usernames = usernames;
+    const { error } = await publish();
+    expect(error).toContain("剛好一個 Instagram 帳號");
+    expect(ig.calls.filter((call) => call.method !== "GET")).toEqual([]);
+  });
+}
 
 test("圖片還在處理時會等，處理完才發布", async ({ ig, publish }) => {
   ig.state.pendingPolls = 3;
@@ -208,7 +199,10 @@ test("剛好在上限內可以發", async ({ ig, slug, publish }) => {
 });
 
 test("token 失效時不上傳，錯誤訊息裡沒有 token", async ({ ig, publish }) => {
-  ig.failures.set("/me", { status: 400, message: `Invalid token ${TOKEN}` });
+  ig.failures.set("/me/assigned_instagram_accounts", {
+    status: 400,
+    message: `Invalid token ${TOKEN}`,
+  });
   const { output, error } = await publish();
   expect(error).toContain("Invalid token");
   expect(output + error).not.toContain(TOKEN);

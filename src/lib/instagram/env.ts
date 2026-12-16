@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 
 const KEYS = [
@@ -25,16 +25,4 @@ export async function readEnv(path: string): Promise<PublishEnv> {
     throw new Error(`.env.local 的 ${malformed.join("、")} 夾到空白、換行或中文，請重新貼上`);
   }
   return values as PublishEnv;
-}
-
-/** 只換 token 那一行，註解與其他金鑰原樣留著 */
-export async function saveToken(path: string, token: string): Promise<void> {
-  const source = await readFile(path, "utf8");
-  const line = /^INSTAGRAM_ACCESS_TOKEN=.*$/m;
-  if (!line.test(source)) throw new Error("找不到 INSTAGRAM_ACCESS_TOKEN= 那一行");
-  await writeFile(
-    path,
-    source.replace(line, () => `INSTAGRAM_ACCESS_TOKEN=${token}`),
-    "utf8",
-  );
 }

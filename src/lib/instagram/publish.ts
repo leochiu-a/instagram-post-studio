@@ -1,6 +1,6 @@
 import type { PostFileMeta } from "../post-file";
 import type { createPostFiles } from "../post-files";
-import { readEnv, saveToken } from "./env";
+import { readEnv } from "./env";
 import { createInstagram, InstagramError } from "./graph";
 import { createTempImages } from "./r2";
 
@@ -70,7 +70,7 @@ export async function publishPost(options: PublishOptions): Promise<void> {
 
   const env = await readEnv(options.envFile);
   const instagram = createInstagram(env.INSTAGRAM_ACCESS_TOKEN, options.apiUrl, options.pollMs);
-  const account = await instagram.me();
+  const account = await instagram.account();
   if (!(await options.confirm(`@${account.username}`))) {
     log("取消，什麼都沒有上傳");
     return;
@@ -118,13 +118,6 @@ export async function publishPost(options: PublishOptions): Promise<void> {
         (error: Error) => log(`⚠ 留言沒有成功，請手動補上（${error.message}）`),
       );
     }
-    // 每發一篇就重新起算 60 天。放在最後，換不了也不影響已經發出去的貼文
-    await instagram
-      .refreshToken()
-      .then((token) => saveToken(options.envFile, token))
-      .catch((error: Error) => {
-        log(`⚠ token 沒有延長（${error.message}）。剛產生不到 24 小時是正常的，下次發布會再試`);
-      });
   } finally {
     const left = await temp.clear();
     if (left.length > 0) log(`⚠ R2 上有圖沒刪掉，請手動刪除：${left.join("、")}`);

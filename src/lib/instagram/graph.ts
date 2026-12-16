@@ -1,11 +1,11 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
 /**
- * Instagram API with Instagram Login。
+ * Instagram API with Unified Login。新建的 Meta app 已經不能用 Instagram Login。
  * https://developers.facebook.com/docs/instagram-platform/content-publishing/
  */
 const VERSION = "v27.0";
-export const INSTAGRAM_API = "https://graph.instagram.com";
+export const INSTAGRAM_API = "https://graph.facebook.com";
 /** 文件建議最多等 5 分鐘；圖片通常幾秒就好 */
 const PROCESSING_TIMEOUT = 5 * 60_000;
 
@@ -40,9 +40,12 @@ interface CarouselContent {
 type Reply = Record<string, unknown> & { error?: { message?: string } };
 
 export function createInstagram(token: string, apiUrl: string, pollMs: number) {
-  async function request(url: string, init: RequestInit): Promise<Reply> {
-    const response = await fetch(url, {
-      ...init,
+  /** 有 body 就是 POST，沒有就是 GET */
+  async function call(path: string, body?: object): Promise<Reply> {
+    // token 放 header，不放網址，錯誤訊息與 log 才不會帶到它
+    const response = await fetch(`${apiUrl}/${VERSION}/${path}`, {
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      ...(body && { method: "POST", body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     }).catch((error: Error) => {
       const { code } = (error.cause ?? {}) as { code?: string };
@@ -56,26 +59,17 @@ export function createInstagram(token: string, apiUrl: string, pollMs: number) {
     return reply;
   }
 
-  /** 有 body 就是 POST，沒有就是 GET */
-  const call = (path: string, body?: object) =>
-    request(`${apiUrl}/${VERSION}/${path}`, {
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      ...(body && { method: "POST", body: JSON.stringify(body) }),
-    });
-
   const create = async (path: string, body: object) => field(await call(path, body), "id");
 
   return {
-    async me(): Promise<{ id: string; username: string }> {
-      const reply = await call("me?fields=user_id,username");
-      // 文件的範例包在 data 陣列裡，兩種形狀都接
-      const me = (Array.isArray(reply.data) ? reply.data[0] : reply) as Record<string, unknown>;
-      return { id: field(me, "user_id"), username: field(me, "username") };
-    },
-    /** 換一個從今天起算 60 天的 token。這支 API 只收網址參數，不收 header */
-    async refreshToken(): Promise<string> {
-      const query = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: token });
-      return field(await request(`${apiUrl}/refresh_access_token?${query}`, {}), "access_token");
+    /** token 綁在商家底下，可能同時授權好幾個帳號；不猜要發到哪一個 */
+    async account(): Promise<{ id: string; username: string }> {
+      const { data } = await call("me/assigned_instagram_accounts?fields=id,username");
+      const accounts = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
+      if (accounts.length !== 1) {
+        throw new Error(`token 要剛好一個 Instagram 帳號，現在有 ${accounts.length} 個`);
+      }
+      return { id: field(accounts[0], "id"), username: field(accounts[0], "username") };
     },
     createImage: (userId: string, imageUrl: string) =>
       create(`${userId}/media`, { image_url: imageUrl, is_carousel_item: true }),
