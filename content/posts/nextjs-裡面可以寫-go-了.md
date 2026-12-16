@@ -5,15 +5,15 @@ timestamp: "3 min ago"
 theme: "light"
 created: "2026-12-16T12:00:00.000Z"
 caption: |-
-  Next.js 專案裡總有一兩支 API 特別吃 CPU。想換成 Go 來寫，以前得多養一個服務，build 和部署也要另外弄一套。
+  很多團隊拿 Next.js 當 BFF（Backend for Frontend），裡面常有一兩段特別吃 CPU。想換成 Go 來寫，以前得多養一個服務，build 和部署也要另外弄一套。
 
-  Next.js 16.5 多了實驗性的 route.go，檔案丟進 app/ 就能用 Go 寫 API，其他頁面照樣是 TypeScript。官方測 200 個請求，累計 CPU 時間從 23.4 秒降到 4.5 秒。不過公告沒說測的是哪支 API、用什麼機器，數字先參考就好。
+  Next.js 16.5 多了實驗性的 route.go，檔案丟進 app/ 就能用 Go 寫 BFF，其他頁面照樣是 TypeScript。官方測 200 個請求，累計 CPU 時間從 23.4 秒降到 4.5 秒。不過公告沒說測的是什麼工作、用什麼機器，數字先參考就好。
 
   它還在實驗階段，正式環境先別急著搬。
 
   proxy.go 怎麼寫，這篇沒有細講，想看的話公告連結在留言。
 
-  你的專案裡有哪支 API 會想先改成 Go？
+  你的 BFF 裡有哪一段會想先改成 Go？
 
   #nextjs #golang #typescript #webdev #前端開發 #後端開發 #網頁開發
 comment: |-
