@@ -20,6 +20,7 @@ comment: |-
   官方公告：https://nextjs.org/blog/native-languages-in-nextjs
 aiGenerated: true
 instagram: "https://www.instagram.com/p/DhAiSEsGFch/"
+published: "2026-12-16T11:50:00.000Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
