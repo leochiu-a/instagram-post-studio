@@ -1,4 +1,4 @@
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { parse as parseYaml, Scalar, stringify as stringifyYaml } from "yaml";
 import { ctaOf, parseMarkdown } from "./markdown";
 import type { Post, ThemeName } from "./types";
 
@@ -16,6 +16,29 @@ const DELIMITER = "---";
 export interface PostFileMeta {
   /** 清單排序用。建立時寫進去之後就不再動它 —— 用 mtime 的話每打一個字就會跳到最前面。 */
   created: string;
+  /** 發到 Instagram 的內文與發布後自動補的第一則留言。studio 不顯示，直接在檔案裡改 */
+  caption: string;
+  comment: string;
+  /**
+   * 發布後的貼文網址。按下發布之前會先寫成 pending:<容器 id>，拿不到網址時是
+   * media:<貼文 id>。只要有值，publish-ig 就會擋下來，不會重複發布
+   */
+  instagram: string;
+}
+
+/** 只有 created 的 meta，新貼文與測試共用 */
+export const emptyMeta = (created: string): PostFileMeta => ({
+  created,
+  caption: "",
+  comment: "",
+  instagram: "",
+});
+
+/** 多行文字用 YAML 的 | 區塊寫，檔案裡看到的就是發出去的樣子 */
+function block(value: string): Scalar {
+  const scalar = new Scalar(value);
+  scalar.type = Scalar.BLOCK_LITERAL;
+  return scalar;
 }
 
 const THEMES: readonly ThemeName[] = ["dark", "light"];
@@ -73,7 +96,13 @@ export function parsePostFile(id: string, source: string): { post: Post; meta: P
         imageUrl: text(cta.image) || undefined,
       }),
     },
-    meta: { created: text(meta.created) },
+    meta: {
+      created: text(meta.created),
+      // | 區塊結尾的換行是 YAML 的格式，不是內容
+      caption: text(meta.caption).trimEnd(),
+      comment: text(meta.comment).trimEnd(),
+      instagram: text(meta.instagram),
+    },
   };
 }
 
@@ -86,6 +115,9 @@ export function serializePostFile(post: Post, meta: PostFileMeta): string {
       timestamp: post.timestamp,
       theme: post.theme,
       created: meta.created,
+      ...(meta.caption && { caption: block(meta.caption) }),
+      ...(meta.comment && { comment: block(meta.comment) }),
+      ...(meta.instagram && { instagram: meta.instagram }),
       ...(cta && {
         cta: {
           subhead: cta.subhead,

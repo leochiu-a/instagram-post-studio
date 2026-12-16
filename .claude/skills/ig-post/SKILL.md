@@ -41,6 +41,11 @@ cta:
 檔名頂替、`handle` 與 `timestamp` 掉了封面就少一行帳號。`cta` 那四個數字整組照抄，
 其餘每篇自己填。
 
+要發到 Instagram 的內文寫在 `caption`，發布後自動補的第一則留言寫在 `comment`
+（通常是來源連結），都放在 `cta` 前面、用 `|-` 多行區塊，studio 存檔不會動到它們。
+`pnpm publish-ig <slug> --dry-run` 看預覽；拿掉 `--dry-run` 是真的公開發布，
+只有使用者自己能按。`instagram` 欄位是發布後自動寫的，不要手動加。
+
 檔名由 `title` 轉出來（`slugify`）：轉小寫、空白與底線變 `-`、中文原樣保留、
 其餘符號刪掉，所以 `harness 驗證用` → `harness-驗證用.md`，網址是
 `/post/harness-驗證用`（含中文，丟給瀏覽器工具時它會自己 encode）。圖片複製一份到

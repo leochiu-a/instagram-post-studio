@@ -44,7 +44,8 @@ cta:
 ## 一個工具，取代全部
 ```
 
-frontmatter 只放 Markdown 表達不了的東西：帳號、配色，以及結尾 CTA 頁的那幾個欄位。
+frontmatter 只放 Markdown 表達不了的東西：帳號、配色、結尾 CTA 頁的那幾個欄位，
+以及發到 Instagram 用的 `caption`、`comment`、`instagram`（見〈發到 Instagram〉）。
 **頁面本身不存** —— 讀檔時用 [`parseMarkdown`](src/lib/markdown.ts) 現算，所以不會有
 「檔案寫著 A、另一份快取寫著 B」這種對不起來的狀況。
 
@@ -114,6 +115,19 @@ frontmatter 欄位——版位跟著圖走，手動改 md 的人也看得懂。�
 - 圖片請**上傳本機檔案**，會轉成 WebP 寫進 `public/post-images/`，欄位存的是相對路徑。
   同源所以匯出讀得到；貼上其他站的網址則可能因 CORS 失敗。
 - 瀏覽器要有真實使用者點擊才會存檔，程式化觸發的下載會被丟掉。
+
+## 發到 Instagram
+
+```bash
+pnpm publish-ig <slug> --dry-run   # 只輸出 JPEG 到 renders/instagram/<slug>/，印出 caption 與留言
+pnpm publish-ig <slug>             # 看過預覽、輸入 y 之後才會上傳並公開發布
+```
+
+要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
+[`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`，`comment` 會在發布後
+自動補成第一則留言；`instagram` 是發布後自動寫回的網址，有值就不會再發一次。
+
+Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。
 
 ## Reels
 

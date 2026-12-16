@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test as base } from "@playwright/test";
 import { BODY, CTA, HANDLE, TIMESTAMP, TITLE } from "./fixture";
-import { parsePostFile, serializePostFile } from "../src/lib/post-file";
+import { emptyMeta, parsePostFile, serializePostFile } from "../src/lib/post-file";
 import { parseMarkdown } from "../src/lib/markdown";
 import type { Post } from "../src/lib/types";
 
@@ -58,7 +58,7 @@ export const test = base.extend<{ app: Fixture }>({
       await mkdir(POSTS_DIR, { recursive: true });
       await writeFile(
         join(POSTS_DIR, `${post.id}.md`),
-        serializePostFile(post, { created: new Date().toISOString() }),
+        serializePostFile(post, emptyMeta(new Date().toISOString())),
         "utf8",
       );
       return (await readPost(post.id))!;

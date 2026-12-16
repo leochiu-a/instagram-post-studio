@@ -3,6 +3,7 @@ import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promise
 import { join } from "node:path";
 import {
   emptyDraft,
+  emptyMeta,
   parsePostFile,
   type PostFileMeta,
   serializePostFile,
@@ -89,6 +90,12 @@ export function createPostFiles(root: string) {
     return { ...post, id: slug };
   }
 
+  /** 只改 frontmatter 的 meta 欄位，正文照磁碟上那份原樣寫回 */
+  async function updateMeta(slug: string, changes: Partial<PostFileMeta>): Promise<void> {
+    const { post, meta } = await read(slug);
+    await writeFile(postPath(slug), serializePostFile(post, { ...meta, ...changes }), "utf8");
+  }
+
   /**
    * 檔名由標題決定，撞名就加序號。之後改標題不會改檔名 ——
    * 網址與圖片資料夾都掛在它身上，重新命名等於把每一張圖的路徑都弄丟。
@@ -107,9 +114,7 @@ export function createPostFiles(root: string) {
       postPath(slug),
       serializePostFile(
         { ...post, title, handle: "@leo.web.dev", timestamp: "3 min ago" },
-        {
-          created,
-        },
+        emptyMeta(created),
       ),
       "utf8",
     );
@@ -155,7 +160,7 @@ export function createPostFiles(root: string) {
     await Promise.all(names.map((name) => rm(join(imagesDir, slug, name), { force: true })));
   }
 
-  return { read, list, write, create, remove, saveImage, removeImages };
+  return { read, list, write, updateMeta, create, remove, saveImage, removeImages };
 }
 
 export const postFiles = createPostFiles(process.cwd());
