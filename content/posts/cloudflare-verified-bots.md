@@ -31,9 +31,7 @@ Cloudflare 的 Managed Rules 內建了 Fake Google Bot 規則，專抓 `User-Age
 
 ![](/post-images/cloudflare-verified-bots/verify-flow.webp)
 
-Cloudflare 有提供 Verified Bot 名單，Googlebot 就在名單上。
-
-所有的爬蟲業者都能申請加入，只要能清楚用途、誰會用。Cloudflare 會用公開的 IP 清單、反向 DNS 或請求簽章確認身分。
+Cloudflare 有提供 Verified Bot 名單，Googlebot 就在名單上。所有的爬蟲業者都能申請加入，只要能說清楚用途、誰會用。Cloudflare 會用公開的 IP 清單、反向 DNS 或請求簽章確認身分。
 
 通過認證後，爬蟲得遵守 `robots.txt`、控制抓取頻率，也不能攻擊網站。同一個組織屢次違規，Cloudflare 可能取消旗下所有 bot 的認證。
 
