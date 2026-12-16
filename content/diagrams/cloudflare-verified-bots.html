@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+  </head>
+  <body>
+    <!-- 01：同一個 User-Agent，驗證來源後分成兩條 -->
+    <div class="fig" id="fake-googlebot" style="height: 600px">
+      <div class="frame"></div>
+      <div class="lbl">同一個 User-Agent</div>
+      <div
+        style="
+          position: absolute;
+          left: 56px;
+          top: 175px;
+          display: flex;
+          flex-direction: column;
+          gap: 90px;
+        "
+      >
+        <div class="row">
+          <span class="pill sm">UA: Googlebot</span><span class="arrow" style="width: 70px"></span
+          ><span class="pill or">verify ✓</span
+          ><span class="note" style="margin-left: 44px">Verified bot</span>
+        </div>
+        <div class="row">
+          <span class="pill sm">UA: Googlebot</span><span class="arrow" style="width: 70px"></span
+          ><span class="pill dark">verify ✗</span
+          ><span class="note" style="margin-left: 44px">Fake Google Bot</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02：申請驗過身分就進名單；違規的話整個組織的認證都可能被取消。只用直線 -->
+    <div class="fig" id="verify-flow" style="height: 600px">
+      <div class="frame"></div>
+      <div class="lbl">Verified Bot 名單</div>
+      <!-- 用 grid 讓兩列的膠囊上下對齊：左欄寬度不同，flex 會讓第二欄錯開 -->
+      <div
+        style="
+          position: absolute;
+          left: 56px;
+          top: 175px;
+          display: grid;
+          grid-template-columns: auto auto auto auto;
+          justify-items: start;
+          align-items: center;
+          row-gap: 90px;
+        "
+      >
+        <span class="pill sm">apply</span><span class="arrow" style="width: 70px"></span
+        ><span class="pill or">verify ✓</span><span class="note" style="margin-left: 44px">IP、反向 DNS、簽章</span>
+        <span class="pill sm">violate</span><span class="arrow" style="width: 70px"></span
+        ><span class="pill dark">revoke</span><span class="note" style="margin-left: 44px">整個組織一起取消</span>
+      </div>
+    </div>
+
+    <!-- 03：Web Bot Auth，簽章跟著請求走，公鑰放在 bot 自己的網域 -->
+    <div class="fig" id="web-bot-auth" style="height: 600px">
+      <div class="frame"></div>
+      <div class="lbl">Web Bot Auth</div>
+      <div class="row" style="position: absolute; left: 56px; top: 180px">
+        <span class="pill">bot</span><span class="arrow" style="width: 60px"></span
+        ><span class="pill">Signature</span><span class="arrow" style="width: 60px"></span
+        ><span class="pill or">Cloudflare</span>
+      </div>
+      <div class="code" style="position: absolute; left: 56px; right: 56px; top: 360px">
+        <span class="c"># 公鑰放在 bot 自己的網域</span><br />/.well-known/<span class="s"
+          >http-message-signatures-directory</span
+        >
+      </div>
+    </div>
+
+    <!-- 07：用分類寫 WAF 規則，放行搜尋、擋訓練 -->
+    <div class="fig" id="waf-category" style="height: 600px">
+      <div class="frame"></div>
+      <div class="lbl">cf.verified_bot_category</div>
+      <div
+        style="
+          position: absolute;
+          left: 56px;
+          top: 175px;
+          display: grid;
+          grid-template-columns: auto auto;
+          justify-items: start;
+          align-items: center;
+          column-gap: 60px;
+          row-gap: 90px;
+        "
+      >
+        <span class="pill or">Search Engine Crawler</span><span class="note">放行</span>
+        <span class="pill dark">AI Crawler</span><span class="note">擋掉</span>
+      </div>
+    </div>
+  </body>
+</html>

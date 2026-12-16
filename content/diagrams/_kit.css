@@ -1,0 +1,194 @@
+/*
+  IG 貼文架構圖的共用元件。每篇的 content/diagrams/<slug>.html 都 link 這支。
+
+  尺寸：.fig 寬 1872px = 內頁內容區 936px 的 2 倍，所有字級 ÷2 才是貼文上的大小
+  （內文是 40px）。圖高自由，貼文上佔「高 ÷ 2」px，會吃掉內文的行數預算。
+
+  背景是透明的（輸出時 omitBackground），淺色／深色貼文都能放；只有放在框外的
+  標題（.lbl）會跟著 data-theme 換色，所以深色貼文的圖，內容要放進 .frame 裡。
+*/
+:root {
+  --ink: #2b2d42;
+  --muted: #8d99ae;
+  --or: #f26522;
+  --orbg: #fde6d8;
+  --paper: #fff;
+  --line: #e4e6ec;
+  --title: #2b2d42;
+}
+:root[data-theme="dark"] {
+  --title: #fff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: transparent;
+  font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+  color: var(--ink);
+}
+
+/* 一個 .fig 就是一張圖，id 就是輸出的檔名（<id>.webp） */
+.fig {
+  width: 1872px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+/* 框上方的標題：72px → 貼文上 36px */
+.lbl {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--title);
+}
+
+/* 白底深框，標題下方的主體。top 110 剛好讓開 .lbl */
+.frame {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 110px;
+  bottom: 12px;
+  border: 7px solid var(--ink);
+  border-radius: 36px;
+  background: var(--paper);
+}
+
+.mono {
+  font-family: "SF Mono", Menlo, monospace;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+/* 膠囊旁的說明字 */
+.note {
+  font-size: 60px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 步驟膠囊：預設深框白底；.or 橘框（自動、安全）；.fill 橘底（要人介入）；
+   .dark 深底（最危險）；.dash 虛線（還沒載入） */
+.pill {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 64px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 14px 38px;
+  white-space: nowrap;
+  display: inline-block;
+  border: 7px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+.pill.sm {
+  font-size: 56px;
+  padding: 12px 30px;
+}
+.pill.zh {
+  font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+}
+.pill.or {
+  border-color: var(--or);
+  color: var(--or);
+}
+.pill.fill {
+  background: var(--or);
+  border-color: var(--or);
+  color: #fff;
+}
+.pill.dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 9px 9px 0 var(--or);
+}
+.pill.dash {
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+/* 箭頭：寬度用 inline style 給（56～110），flex 不會把它擠掉 */
+.arrow {
+  height: 9px;
+  width: 80px;
+  margin: 0 40px 0 26px;
+  background: var(--ink);
+  position: relative;
+  flex: 0 0 auto;
+}
+.arrow::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: -18px;
+  border-left: 32px solid var(--ink);
+  border-top: 22px solid transparent;
+  border-bottom: 22px solid transparent;
+}
+
+/* 一般的框（群組、區塊） */
+.box {
+  border: 7px solid var(--ink);
+  border-radius: 32px;
+  background: var(--paper);
+}
+
+/* 深底程式碼區塊 */
+.code {
+  font-family: "SF Mono", Menlo, monospace;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 32px;
+  font-size: 48px;
+  line-height: 1.5;
+  padding: 22px 36px;
+  white-space: nowrap;
+}
+.code .c {
+  color: var(--muted);
+}
+.code .s {
+  color: var(--or);
+}
+
+/* 抽象的「一支工具」：實心卡片（已載入）與虛線卡片（還沒載入） */
+.card {
+  border: 6px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  position: relative;
+}
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.card::before {
+  top: 30%;
+  width: 60%;
+}
+.card::after {
+  top: 58%;
+  width: 38%;
+}
+.ghost {
+  border: 6px dashed var(--muted);
+  border-radius: 14px;
+  opacity: 0.6;
+}

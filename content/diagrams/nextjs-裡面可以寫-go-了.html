@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .tree {
+        position: absolute;
+        left: 90px;
+        top: 70px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 46px;
+      }
+      /* 封面圖比內頁大，字放大一級把框填滿 */
+      .tree .pill {
+        font-size: 84px;
+      }
+      .tree .note {
+        font-size: 76px;
+      }
+      .root {
+        position: relative;
+        z-index: 1;
+      }
+      .child {
+        margin-left: 150px;
+        position: relative;
+      }
+      /* 檔案樹的分支線 */
+      .child::before {
+        content: "";
+        position: absolute;
+        left: -90px;
+        bottom: 50%;
+        width: 70px;
+        height: 190px;
+        border-left: 9px solid var(--ink);
+        border-bottom: 9px solid var(--ink);
+        border-bottom-left-radius: 24px;
+      }
+      .child .note {
+        margin-left: 60px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 備用封面：同一個 app/ 裡，route.go 跟 TypeScript 檔案放在一起 -->
+    <div class="fig" id="file-tree" style="height: 860px">
+      <div class="frame" style="top: 8px"></div>
+      <div class="tree">
+        <div class="row root"><span class="pill dark">app/</span></div>
+        <div class="row child"><span class="pill">page.tsx</span><span class="note">TypeScript</span></div>
+        <div class="row child"><span class="pill">api/users/route.ts</span><span class="note">TypeScript</span></div>
+        <div class="row child"><span class="pill fill">api/report/route.go</span><span class="note" style="color: var(--or)">Go</span></div>
+      </div>
+    </div>
+  </body>
+</html>

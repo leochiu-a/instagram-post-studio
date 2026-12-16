@@ -1,0 +1,299 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      /* 這篇才用到的元件 */
+      .tset {
+        border: 7px dashed var(--muted);
+        border-radius: 32px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .tset::before {
+        content: attr(data-n);
+        font-family: "SF Mono", Menlo, monospace;
+        font-size: 56px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .tset .g {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 18px;
+      }
+      .tset.open {
+        border: 7px solid var(--or);
+        background: var(--orbg);
+      }
+      .tset.open::before {
+        color: var(--or);
+      }
+      .rl {
+        font-size: 60px;
+        font-weight: 700;
+        width: 190px;
+        flex: 0 0 auto;
+      }
+      .bar-label {
+        width: 240px;
+        font-size: 72px;
+        font-weight: 700;
+        color: var(--title);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 01：tool 定義把 context 塞滿 -->
+    <div class="fig" id="context-packed" style="height: 620px">
+      <div class="lbl">model 的 context</div>
+      <div class="frame" style="padding: 34px; display: flex; gap: 30px">
+        <div
+          data-fill="44:card"
+          style="
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(11, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 20px;
+          "
+        ></div>
+        <div
+          style="
+            width: 210px;
+            border: 8px solid var(--or);
+            background: var(--orbg);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--or);
+          "
+        >
+          你的問題
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 Stripe：search → details，執行拆 read／write -->
+    <div class="fig" id="arch-stripe" style="height: 560px">
+      <div class="frame"></div>
+      <div class="lbl">stripe_api_*</div>
+      <div class="row" style="position: absolute; left: 56px; top: 270px">
+        <span class="pill">search</span><span class="arrow" style="width: 90px"></span
+        ><span class="pill">details</span><span class="arrow" style="width: 90px"></span>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 1040px;
+          top: 165px;
+          display: flex;
+          flex-direction: column;
+          gap: 80px;
+        "
+      >
+        <div class="row">
+          <span class="pill or">read</span
+          ><span class="note" style="margin-left: 44px">自動核准</span>
+        </div>
+        <div class="row">
+          <span class="pill fill">write</span
+          ><span class="note" style="margin-left: 44px">要人按確認</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 Atlassian：discover → 依風險三個入口 -->
+    <div class="fig" id="arch-atlassian" style="height: 690px">
+      <div class="frame"></div>
+      <div class="lbl">依風險分三個入口</div>
+      <div class="row" style="position: absolute; left: 56px; top: 350px">
+        <span class="pill">discover</span><span class="arrow" style="width: 110px"></span>
+      </div>
+      <div
+        style="
+          position: absolute;
+          left: 690px;
+          top: 160px;
+          display: flex;
+          flex-direction: column;
+          gap: 46px;
+        "
+      >
+        <div class="row"><span class="pill or">executeRead</span></div>
+        <div class="row"><span class="pill fill">executeWrite</span></div>
+        <div class="row"><span class="pill dark">executeDestructive</span></div>
+      </div>
+    </div>
+
+    <!-- 04 GitHub：toolset 整組打開 -->
+    <div class="fig" id="arch-github" style="height: 680px">
+      <div class="frame"></div>
+      <div class="lbl">enable_toolset("pull_requests")</div>
+      <div
+        style="
+          position: absolute;
+          left: 52px;
+          right: 52px;
+          top: 156px;
+          bottom: 56px;
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 44px;
+        "
+      >
+        <div class="tset" data-n="issues"><div class="g" data-fill="6:ghost"></div></div>
+        <div class="tset open" data-n="pull_requests"><div class="g" data-fill="6:card"></div></div>
+        <div class="tset" data-n="actions"><div class="g" data-fill="6:ghost"></div></div>
+      </div>
+    </div>
+
+    <!-- 05 Cloudflare：search spec，execute 在沙盒跑 JS -->
+    <div class="fig" id="arch-cloudflare" style="height: 680px">
+      <div class="frame"></div>
+      <div class="lbl">2500+ endpoint，兩支工具</div>
+      <div class="row" style="position: absolute; left: 56px; top: 160px">
+        <span class="pill">search</span><span class="arrow"></span
+        ><span class="note">OpenAPI spec</span>
+      </div>
+      <div
+        class="row"
+        style="position: absolute; left: 56px; right: 52px; top: 330px; bottom: 56px"
+      >
+        <span class="pill or">execute</span><span class="arrow"></span>
+        <div class="code" style="flex: 1; align-self: stretch">
+          <div class="c">// 在沙盒裡跑</div>
+          <div>const zones = await api.get(<span class="s">"/zones"</span>)</div>
+          <div>zones.filter(z =&gt; z.paused)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 漸進式探索：其他工具用到才找 -->
+    <div class="fig" id="on-demand-flow" style="height: 480px">
+      <div class="lbl">漸進式探索的架構</div>
+      <div
+        style="
+          position: absolute;
+          left: 8px;
+          right: 8px;
+          top: 110px;
+          bottom: 10px;
+          border: 8px dashed var(--muted);
+          border-radius: 36px;
+        "
+      >
+        <div
+          data-fill="39:ghost"
+          style="
+            position: absolute;
+            inset: 34px;
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 22px;
+          "
+        ></div>
+        <div
+          class="row"
+          style="position: absolute; left: 44px; right: 54px; top: 50%; transform: translateY(-50%)"
+        >
+          <span class="pill or" style="font-size: 76px">search</span
+          ><span class="arrow" style="flex: 1; min-width: 60px"></span
+          ><span class="pill or" style="font-size: 76px">describe</span
+          ><span class="arrow" style="flex: 1; min-width: 60px"></span
+          ><span class="pill or" style="font-size: 76px">execute</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07 我們的做法：讀寫兩條路 -->
+    <div class="fig" id="arch-ours" style="height: 590px">
+      <div class="lbl">read vs. write</div>
+      <div class="frame"></div>
+      <div
+        style="
+          position: absolute;
+          left: 56px;
+          right: 52px;
+          top: 170px;
+          display: flex;
+          flex-direction: column;
+          gap: 110px;
+        "
+      >
+        <div class="row">
+          <span class="rl">Read</span>
+          <span class="pill sm">search</span
+          ><span class="arrow" style="width: 56px; margin: 0 32px 0 18px"></span>
+          <span class="pill sm">describe</span
+          ><span class="arrow" style="width: 56px; margin: 0 32px 0 18px"></span>
+          <span class="pill sm or">execute</span>
+        </div>
+        <div class="row">
+          <span class="rl">Write</span>
+          <span class="pill sm">find</span
+          ><span class="arrow" style="width: 56px; margin: 0 32px 0 18px"></span>
+          <span class="pill sm">describe</span
+          ><span class="arrow" style="width: 56px; margin: 0 32px 0 18px"></span>
+          <span class="pill sm">draft</span
+          ><span class="arrow" style="width: 56px; margin: 0 32px 0 18px"></span>
+          <span class="pill sm fill">approve</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 08：tools/list 少一半以上（不寫精確數字） -->
+    <div class="fig" id="tools-list-size" style="height: 500px">
+      <div class="lbl">tools/list 大小</div>
+      <div style="position: absolute; left: 8px; right: 8px; top: 130px">
+        <div class="row" style="gap: 36px; margin-bottom: 60px">
+          <div class="bar-label">改之前</div>
+          <div
+            style="
+              width: 1060px;
+              height: 130px;
+              border: 8px solid var(--ink);
+              border-radius: 28px;
+              background: var(--paper)
+                repeating-linear-gradient(90deg, transparent 0 70px, var(--line) 70px 78px);
+            "
+          ></div>
+        </div>
+        <div class="row" style="gap: 36px">
+          <div class="bar-label">改之後</div>
+          <div
+            style="
+              width: 442px;
+              height: 130px;
+              background: var(--orbg);
+              border: 8px solid var(--or);
+              border-radius: 28px;
+            "
+          ></div>
+          <div style="font-size: 72px; font-weight: 700; color: var(--or); white-space: nowrap">
+            少一半以上
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // data-fill="數量:class"：重複的卡片格子不用手寫幾十個 div
+      for (const el of document.querySelectorAll("[data-fill]")) {
+        const [n, cls] = el.dataset.fill.split(":");
+        for (let i = 0; i < Number(n); i++)
+          el.appendChild(Object.assign(document.createElement("div"), { className: cls }));
+      }
+    </script>
+  </body>
+</html>
