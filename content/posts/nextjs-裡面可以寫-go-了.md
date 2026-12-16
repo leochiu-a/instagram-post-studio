@@ -2,7 +2,7 @@
 title: "Next.js 裡面可以寫 Go 了"
 handle: "@leo.web.dev"
 timestamp: "3 min ago"
-theme: "dark"
+theme: "light"
 created: "2026-12-16T12:00:00.000Z"
 caption: |-
   Next.js 專案裡總有一兩支 API 特別吃 CPU。想換成 Go 來寫，以前得多養一個服務，build 和部署也要另外弄一套。
@@ -19,6 +19,7 @@ caption: |-
 comment: |-
   官方公告：https://nextjs.org/blog/native-languages-in-nextjs
 aiGenerated: true
+instagram: "https://www.instagram.com/p/DhAiSEsGFch/"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
