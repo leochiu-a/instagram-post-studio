@@ -18,6 +18,7 @@ caption: |-
   #nextjs #golang #typescript #webdev #前端開發 #後端開發 #網頁開發
 comment: |-
   官方公告：https://nextjs.org/blog/native-languages-in-nextjs
+aiGenerated: true
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
