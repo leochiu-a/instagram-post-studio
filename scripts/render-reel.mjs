@@ -1,7 +1,8 @@
 // 把一支 reel 輸出成 MP4：pnpm reel <id> [--theme dark|light] → renders/<id>-<theme>.mp4
 // 只截幾張定格檢查版面：pnpm reel <id> --stills 2.8,15,39.5 → renders/<id>-<theme>-stills/*.png
 // 輸出封面（發 Reels 時另外上傳的圖）：pnpm reel <id> --cover → renders/<id>-<theme>-cover.png
-// 沒給 --theme 就用 reel 定義裡的預設配色。
+// 試別的配樂曲風：pnpm reel <id> --music piano → renders/<id>-<theme>-piano.mp4（lofi／piano／pulse）
+// 沒給 --theme 就用 reel 定義裡的預設配色，沒給 --music 就用 reel 定義裡的曲風。
 //
 // 開著的 dev server 上打開 /reel/<id>?render，逐格 seek + 截圖，用 ffmpeg 壓成
 // 1080×1920 / 30fps 的 H.264，同時把 src/lib/reel/music.ts 合成的配樂混進去。
@@ -18,14 +19,24 @@ import { encodeWav, synthesizeMusic } from "../src/lib/reel/music.ts";
 const FPS = 30;
 const PORT = 3210;
 const USAGE =
-  "用法：pnpm reel <id> [--theme dark|light] [--stills 秒數,秒數…] [--cover]，例如 pnpm reel css-subgrid --theme light";
+  "用法：pnpm reel <id> [--theme dark|light] [--stills 秒數,秒數…] [--cover] [--music lofi|piano|pulse]，例如 pnpm reel css-subgrid --theme light";
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { theme: { type: "string" }, stills: { type: "string" }, cover: { type: "boolean" } },
+  options: {
+    theme: { type: "string" },
+    stills: { type: "string" },
+    cover: { type: "boolean" },
+    music: { type: "string" },
+  },
 });
 const [id] = positionals;
 const stills = values.stills?.split(",").filter(Boolean).map(Number) ?? null;
-if (!id || (values.theme && !["dark", "light"].includes(values.theme)) || stills?.length === 0) {
+if (
+  !id ||
+  (values.theme && !["dark", "light"].includes(values.theme)) ||
+  (values.music && !["lofi", "piano", "pulse"].includes(values.music)) ||
+  stills?.length === 0
+) {
   console.error(USAGE);
   process.exit(1);
 }
@@ -61,8 +72,10 @@ const { duration, music, theme } = await page.evaluate(() => ({
   music: window.reelRender.music,
   theme: window.reelRender.theme,
 }));
-const out = path.join(outDir, `${id}-${theme}.mp4`);
-const wav = path.join(outDir, `${id}-${theme}.wav`);
+// 指定了曲風就另存一個檔名，方便跟原本的比較
+const name = values.music ? `${id}-${theme}-${values.music}` : `${id}-${theme}`;
+const out = path.join(outDir, `${name}.mp4`);
+const wav = path.join(outDir, `${name}.wav`);
 
 await mkdir(outDir, { recursive: true });
 
@@ -86,7 +99,10 @@ if (stills) {
   process.exit(0);
 }
 
-await writeFile(wav, encodeWav(synthesizeMusic(duration, music)));
+await writeFile(
+  wav,
+  encodeWav(synthesizeMusic(duration, values.music ? { ...music, style: values.music } : music)),
+);
 
 const ffmpeg = spawn(
   "ffmpeg",

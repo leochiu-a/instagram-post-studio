@@ -6,7 +6,8 @@ import type { Timeline } from "@/lib/reel/timeline";
 import { REEL_METRICS, type Palette } from "@/lib/theme";
 
 /**
- * 兩支 Redis reel（redis-lru-lfu、redis-allkeys-volatile）共用的 Redis 面板與時間軸工具。
+ * Redis reel 的 Redis 面板與時間軸工具。面板給 redis-lru-lfu 用；
+ * Steps、Ending 與時間軸工具（pop、evict、policyKeys…）兩集共用。
  *
  * 面板由上到下是：指令列（redis-cli 送進來的指令）、maxmemory-policy、記憶體條、6 個 key。
  * 策略名稱做在面板裡而不是另外放程式碼區塊：放在下面的話，觀眾的眼睛停在 key 上，
@@ -21,9 +22,7 @@ export interface RedisKey {
   /** 多久前被存取過（LRU 看這個） */
   recency: string;
   /** 被存取過幾次（LFU 看這個） */
-  count?: string;
-  /** 剩下多久過期；空字串是沒設 TTL。有這個欄位時格子第三行顯示 TTL，不顯示存取次數 */
-  ttl?: string;
+  count: string;
 }
 
 /** 格子裡哪一行是這個策略在看的：LRU 看「最近」、LFU 看「存取次數」 */
@@ -64,25 +63,7 @@ export function KeyGrid({
         <div key={key.name} className={s.key}>
           <div className={s.keyName}>{key.name}</div>
           <div className={cx(s.meta, focus === "recency" && s.focus)}>最近：{key.recency}</div>
-          {key.ttl === undefined ? (
-            <div className={cx(s.meta, focus === "count" && s.focus)}>存取 {key.count} 次</div>
-          ) : (
-            // TTL 膠囊與「沒設 TTL」疊在同一格：拿掉 TTL 那一幕把膠囊收掉、文字淡入
-            <div className={s.ttlRow}>
-              {key.ttl ? (
-                <>
-                  <span data-r="ttl" className={s.ttl}>
-                    {key.ttl}
-                  </span>
-                  <span data-r="ttlGone" className={s.meta}>
-                    沒設 TTL
-                  </span>
-                </>
-              ) : (
-                <span className={s.meta}>沒設 TTL</span>
-              )}
-            </div>
-          )}
+          <div className={cx(s.meta, focus === "count" && s.focus)}>存取 {key.count} 次</div>
         </div>
       ))}
     </div>
@@ -93,13 +74,7 @@ export function KeyGrid({
 export function keyBody(key: RedisKey, focus?: KeyFocus) {
   const meta = (text: string, on: boolean) =>
     `<div class="${cx(s.meta, on && s.focus)}">${text}</div>`;
-  const third =
-    key.ttl === undefined
-      ? meta(`存取 ${key.count} 次`, focus === "count")
-      : key.ttl
-        ? `<div class="${s.ttlRow}"><span class="${s.ttl}">${key.ttl}</span></div>`
-        : meta("沒設 TTL", false);
-  return `<div class="${s.keyName}">${key.name}</div>${meta(`最近：${key.recency}`, focus === "recency")}${third}`;
+  return `<div class="${s.keyName}">${key.name}</div>${meta(`最近：${key.recency}`, focus === "recency")}${meta(`存取 ${key.count} 次`, focus === "count")}`;
 }
 
 export interface Command {
@@ -307,13 +282,6 @@ export const evict = (t: number): Keys => [
   [t + 0.5, { o: 0, y: 40, s: 0.9, e: "in" }],
 ];
 
-/** 被踢掉，在 back 回到原位（下一回合重新比） */
-export const evictBack = (t: number, back: number): Keys => [
-  ...evict(t),
-  [back, { o: 0, y: 0, s: 1 }],
-  [back + 0.4, { o: 1 }],
-];
-
 /** 跟著它所在的那份 grid 一起淡出 */
 export const fadeWith = (t: number): Keys => [
   [t, {}],
@@ -341,7 +309,7 @@ function focusKeys(focus: FocusAt, area: Area): Keys {
 }
 
 /** 某個策略值的翻牌：舊的往上收，新的從下面翻上來 */
-function policyKeys(at: PolicyAt, policy: string): Keys {
+export function policyKeys(at: PolicyAt, policy: string): Keys {
   const keys: Keys = [[0, { o: at[0][1] === policy ? 1 : 0 }]];
   at.forEach(([t, p], i) => {
     if (i === 0) return;

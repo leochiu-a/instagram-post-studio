@@ -10,10 +10,19 @@ export type SoundCue =
   | { kind: "chime"; at: number; note: number };
 
 /**
- * 配樂的編排。曲子本身（96 BPM 的 lo-fi）由 music.ts 合成，
- * 每支 reel 只需要說鼓組在哪裡「下來」、哪些時間點要配音效。
+ * 配樂的曲風，都是 96 BPM、一小節 2.5 秒，換曲風不用動 drop 與音效 cue：
+ * - lofi：慵懶的電鋼琴琶音 + swing 鼓組
+ * - piano：輕鋼琴氛圍，drop 之後只加輕鼓，適合講解型的片子
+ * - pulse：電子節奏，四拍大鼓 + 跟著大鼓起伏的鋪底，比較有能量
+ */
+export type MusicStyle = "lofi" | "piano" | "pulse";
+
+/**
+ * 配樂的編排。曲子本身由 music.ts 合成，
+ * 每支 reel 只需要選曲風、說鼓組在哪裡「下來」、哪些時間點要配音效。
  */
 export interface ReelMusic {
+  style: MusicStyle;
   /** 鼓組全開的時間點，前面兩秒半會有漸強 */
   drop: number;
   cues: SoundCue[];

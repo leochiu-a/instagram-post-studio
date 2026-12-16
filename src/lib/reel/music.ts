@@ -1,11 +1,17 @@
 /**
- * 合成 reel 的 lo-fi 配樂（96 BPM、Fmaj7 → Em7 → Dm7 → Cmaj7）。
- *
- * 曲子的骨架每支 reel 都一樣，只有鼓組全開的時間點（drop）和音效 cue 由 reel 定義提供。
+ * 合成 reel 的配樂。三種曲風（MusicStyle）共用同一組樂器與 96 BPM 的小節，只有編曲不同；
+ * 曲風、鼓組全開的時間點（drop）和音效 cue 由 reel 定義提供。
  * 預覽頁（瀏覽器，Web Audio 播放）與 scripts/render-reel.mjs（Node，寫成 WAV 混進 MP4）
  * 共用這一份，所以預覽聽到的就是輸出的那一份。只用標準 API、不依賴 DOM 或 Node。
  */
-import type { ReelMusic } from "./types";
+import type { MusicStyle, ReelMusic } from "./types";
+
+/** 預覽頁切換曲風時顯示的名字 */
+export const MUSIC_STYLES: Record<MusicStyle, string> = {
+  lofi: "Lo-fi",
+  piano: "鋼琴",
+  pulse: "電子",
+};
 
 const SR = 44100;
 const BPM = 96;
@@ -21,7 +27,7 @@ export interface ReelAudio {
 }
 
 /** 合成整支配樂：已經過 soft clip、正規化到 -1 dBFS、頭尾淡入淡出 */
-export function synthesizeMusic(duration: number, { drop, cues }: ReelMusic): ReelAudio {
+export function synthesizeMusic(duration: number, { style, drop, cues }: ReelMusic): ReelAudio {
   const DUR = duration;
   const N = Math.round(SR * DUR);
   const L = new Float32Array(N);
@@ -43,16 +49,8 @@ export function synthesizeMusic(duration: number, { drop, cues }: ReelMusic): Re
     }
   }
 
-  // Fmaj7 - Em7 - Dm7 - Cmaj7
-  const CHORDS = [
-    [53, 57, 60, 64],
-    [52, 55, 59, 62],
-    [50, 53, 57, 60],
-    [48, 52, 55, 59],
-  ];
-
   /* ---- instruments ---- */
-  function pad(t0: number, notes: number[], len: number) {
+  function pad(t0: number, notes: number[], len: number, gain = 0.045, pump = false) {
     notes.forEach((m, k) => {
       let lp = 0;
       add(
@@ -66,9 +64,11 @@ export function synthesizeMusic(duration: number, { drop, cues }: ReelMusic): Re
             0.5 * Math.sin(2 * Math.PI * f * 1.003 * t) +
             0.25 * Math.sin(4 * Math.PI * f * t);
           lp += 0.08 * (x - lp);
-          return lp * env;
+          // pump：每一拍開頭被大鼓壓下去再浮起來（sidechain 的聽感）
+          const duck = pump ? Math.min(1, 0.25 + ((t % BEAT) / BEAT) * 2.2) : 1;
+          return lp * env * duck;
         },
-        0.045,
+        gain,
         k % 2 ? 0.35 : -0.35,
       );
     });
@@ -101,6 +101,42 @@ export function synthesizeMusic(duration: number, { drop, cues }: ReelMusic): Re
         return (Math.sin(2 * Math.PI * f * t) + 0.2 * Math.sin(4 * Math.PI * f * t)) * env;
       },
       0.32,
+    );
+  }
+  /** 鋼琴：起音清楚、尾音長，泛音比電鋼琴多一點 */
+  function piano(t0: number, m: number, gain: number, pan: number) {
+    const f = hz(m);
+    add(
+      t0,
+      2.4,
+      (t) => {
+        const env = Math.exp(-t * 1.6) * Math.min(1, t / 0.003);
+        return (
+          (Math.sin(2 * Math.PI * f * t) +
+            0.45 * Math.sin(4 * Math.PI * f * t) * Math.exp(-t * 3) +
+            0.2 * Math.sin(6 * Math.PI * f * t) * Math.exp(-t * 5) +
+            0.15 * Math.sin(2 * Math.PI * f * 1.002 * t)) *
+          env
+        );
+      },
+      gain,
+      pan,
+    );
+  }
+  /** 電子撥弦：幾個泛音一起快速衰減，像濾波過的鋸齒波 */
+  function pluck(t0: number, m: number, gain: number, pan: number) {
+    const f = hz(m);
+    add(
+      t0,
+      0.5,
+      (t) => {
+        let x = 0;
+        for (let h = 1; h <= 6; h++)
+          x += (Math.sin(2 * Math.PI * f * h * t) / h) * Math.exp(-t * (6 + h * 4));
+        return x * Math.min(1, t / 0.002);
+      },
+      gain,
+      pan,
     );
   }
   function kick(t0: number, g = 0.75) {
@@ -182,40 +218,118 @@ export function synthesizeMusic(duration: number, { drop, cues }: ReelMusic): Re
   /* ---- 編曲 ---- */
   const bars = Math.ceil(DUR / BAR);
   const dropBar = Math.round(drop / BAR);
-  for (let b = 0; b < bars; b++) {
-    const t = b * BAR;
-    const ch = CHORDS[b % 4];
-    // 最後一小節收掉鼓組，只留鋪底與琶音淡出
-    const outro = b === bars - 1;
-    const full = b >= dropBar && !outro;
 
-    pad(t, ch, BAR);
+  /** Lo-fi：Fmaj7 → Em7 → Dm7 → Cmaj7，電鋼琴琶音 + swing 鼓組 */
+  function lofi() {
+    const CHORDS = [
+      [53, 57, 60, 64],
+      [52, 55, 59, 62],
+      [50, 53, 57, 60],
+      [48, 52, 55, 59],
+    ];
+    for (let b = 0; b < bars; b++) {
+      const t = b * BAR;
+      const ch = CHORDS[b % 4];
+      // 最後一小節收掉鼓組，只留鋪底與琶音淡出
+      const outro = b === bars - 1;
+      const full = b >= dropBar && !outro;
 
-    // 慵懶的八分音符琶音，偶數拍稍微 swing
-    if (b >= 1) {
-      const pattern = [0, 2, 1, 3, 2, 1, 3, 2];
-      pattern.forEach((k, i) => {
-        if (!full && i % 2 === 1 && i !== 3) return;
-        const swing = i % 2 ? BEAT * 0.08 : 0;
-        keys(t + (i * BEAT) / 2 + swing, ch[k] + 12, full ? 0.11 : 0.09, i % 2 ? 0.25 : -0.25);
-      });
-    }
+      pad(t, ch, BAR);
 
-    if (b >= 2 && !outro) {
-      bass(t, ch[0], BEAT * 1.9);
-      bass(t + BEAT * 2.5, ch[0] + (b % 2 ? 7 : 0), BEAT * 1.4);
-      kick(t, full ? 0.75 : 0.5);
-      kick(t + BEAT * 2.5, full ? 0.65 : 0.4);
-      for (let i = 0; i < 8; i++) {
-        const swing = i % 2 ? BEAT * 0.08 : 0;
-        hat(t + (i * BEAT) / 2 + swing, i % 2 ? 0.05 : 0.08, full && i === 7);
+      // 慵懶的八分音符琶音，偶數拍稍微 swing
+      if (b >= 1) {
+        const pattern = [0, 2, 1, 3, 2, 1, 3, 2];
+        pattern.forEach((k, i) => {
+          if (!full && i % 2 === 1 && i !== 3) return;
+          const swing = i % 2 ? BEAT * 0.08 : 0;
+          keys(t + (i * BEAT) / 2 + swing, ch[k] + 12, full ? 0.11 : 0.09, i % 2 ? 0.25 : -0.25);
+        });
       }
-      if (full || b >= 3) {
-        snare(t + BEAT, full ? 0.22 : 0.13);
-        snare(t + BEAT * 3, full ? 0.22 : 0.13);
+
+      if (b >= 2 && !outro) {
+        bass(t, ch[0], BEAT * 1.9);
+        bass(t + BEAT * 2.5, ch[0] + (b % 2 ? 7 : 0), BEAT * 1.4);
+        kick(t, full ? 0.75 : 0.5);
+        kick(t + BEAT * 2.5, full ? 0.65 : 0.4);
+        for (let i = 0; i < 8; i++) {
+          const swing = i % 2 ? BEAT * 0.08 : 0;
+          hat(t + (i * BEAT) / 2 + swing, i % 2 ? 0.05 : 0.08, full && i === 7);
+        }
+        if (full || b >= 3) {
+          snare(t + BEAT, full ? 0.22 : 0.13);
+          snare(t + BEAT * 3, full ? 0.22 : 0.13);
+        }
       }
     }
   }
+
+  /** 鋼琴：Cmaj7 → Am7 → Fmaj7 → G6，四分音符分解和弦；drop 之後才加輕鼓與低音 */
+  function pianoStyle() {
+    const CHORDS = [
+      [48, 52, 55, 59],
+      [45, 48, 52, 55],
+      [41, 45, 48, 52],
+      [43, 47, 50, 52],
+    ];
+    // 每兩小節在高音區冒一個旋律音，讓曲子有往前走的感覺
+    const MELODY = [76, 72, 69, 71];
+    for (let b = 0; b < bars; b++) {
+      const t = b * BAR;
+      const ch = CHORDS[b % 4];
+      const outro = b === bars - 1;
+      const full = b >= dropBar && !outro;
+
+      pad(t, ch, BAR, 0.03);
+      [0, 1, 2, 3].forEach((k, i) => piano(t + i * BEAT, ch[k] + 12, 0.12, i % 2 ? 0.2 : -0.2));
+      if (b % 2 === 1) piano(t + BEAT * 2.5, MELODY[(b >> 1) % 4], 0.1, 0.1);
+
+      if (b >= 1 && !outro) bass(t, ch[0], BAR * 0.95);
+      if (full) {
+        kick(t, 0.45);
+        kick(t + BEAT * 2, 0.4);
+        snare(t + BEAT, 0.08);
+        snare(t + BEAT * 3, 0.08);
+        for (let i = 0; i < 8; i++) hat(t + (i * BEAT) / 2, i % 2 ? 0.035 : 0.05);
+      }
+    }
+  }
+
+  /** 電子：Am → F → C → G，八分音符撥弦琶音；drop 之後四拍大鼓、反拍 hi-hat、鋪底跟著大鼓起伏 */
+  function pulse() {
+    const CHORDS = [
+      [57, 60, 64],
+      [53, 57, 60],
+      [48, 52, 55],
+      [55, 59, 62],
+    ];
+    for (let b = 0; b < bars; b++) {
+      const t = b * BAR;
+      const ch = CHORDS[b % 4];
+      const outro = b === bars - 1;
+      const full = b >= dropBar && !outro;
+
+      pad(t, ch, BAR, 0.04, full);
+      const pattern = [0, 1, 2, 1, 0, 2, 1, 2];
+      pattern.forEach((k, i) =>
+        pluck(t + (i * BEAT) / 2, ch[k] + 12, full ? 0.09 : 0.07, i % 2 ? 0.3 : -0.3),
+      );
+
+      if (b >= 1 && !outro) {
+        kick(t, full ? 0.8 : 0.55);
+        for (let i = 0; i < 8; i++)
+          hat(t + (i * BEAT) / 2, i % 2 ? 0.07 : 0.04, full && i % 2 === 1);
+      }
+      if (full) {
+        [1, 2, 3].forEach((i) => kick(t + BEAT * i, 0.75));
+        snare(t + BEAT, 0.18);
+        snare(t + BEAT * 3, 0.18);
+        // 低音走反拍，跟大鼓錯開
+        [0, 1, 2, 3].forEach((i) => bass(t + BEAT * i + BEAT / 2, ch[0], BEAT * 0.45));
+      }
+    }
+  }
+
+  ({ lofi, piano: pianoStyle, pulse })[style]();
 
   // drop 前的漸強
   let rlp = 0;

@@ -1,11 +1,165 @@
 /*
-  redis-allkeys-volatile 自己的版面：把策略名稱拆成兩半的那張卡、10 種策略的對照表。
-  Redis 面板本身在 ../redis-shared/panel.module.css。
+  redis-allkeys-volatile 的版面。策略名稱分兩半，各配一個顏色、各畫成一種東西：
+  - 前半（allkeys／volatile，--reel-tint-1）＝範圍，畫成兩個框：能刪的框亮起來，不能刪的框變暗上鎖
+  - 後半（lru／ttl，--reel-tint-3）＝規則，畫成每個 key 上的長條：長條寫著它比的那個數字
+  同一個顏色在策略名、框、長條、對照表上指的是同一件事。
 */
+
+.abs {
+  position: absolute;
+}
+
+.pre {
+  color: var(--reel-tint-1);
+}
+
+.suf {
+  color: var(--reel-tint-3);
+}
+
+/* ---------- 策略名稱 ---------- */
+.policy {
+  left: 73.04px;
+  width: 935.84px;
+}
+
+.policyLabel {
+  margin-bottom: 8px;
+  font:
+    700 28px/1.2 var(--font-jetbrains),
+    monospace;
+  color: var(--reel-muted);
+}
+
+.polVals {
+  display: grid;
+}
+
+.polVals > * {
+  grid-area: 1 / 1;
+}
+
+.polVal {
+  font:
+    700 72px/1.2 var(--font-jetbrains),
+    monospace;
+  color: var(--reel-muted);
+}
+
+.polVal .pre,
+.polVal .suf {
+  position: relative;
+}
+
+/* 正在講的那一半底下墊一層同色的底 */
+.hl {
+  position: absolute;
+  opacity: 0;
+  inset: 4px -10px;
+  border-radius: 12px;
+  border-bottom: 6px solid currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* ---------- 兩個框（範圍） ---------- */
+.box {
+  left: 71.12px;
+  width: 935.84px;
+  display: grid;
+  /* 列與列之間留 24px：原因標籤壓在紅框上緣，不能碰到上一列的字 */
+  gap: 24px;
+  padding: 20px 22px 22px;
+  border-radius: 28px;
+  border: 3px dashed var(--reel-line);
+}
+
+.boxLabel {
+  font-size: 30px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--reel-muted);
+}
+
+/* 這個框在候選範圍裡：外框換成範圍的顏色 */
+.boxOn {
+  position: absolute;
+  inset: -3px;
+  border-radius: 28px;
+  border: 5px solid var(--reel-tint-1);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--reel-tint-1) 45%, transparent);
+}
+
+.empty {
+  position: absolute;
+  inset: 72px 22px 22px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--reel-muted);
+}
+
+/* ---------- 每個 key 一列，右邊是長條（規則） ---------- */
+.row {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  align-items: center;
+  height: 76px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--reel-card);
+  border: 2px solid var(--reel-line);
+}
+
+.rowName {
+  font:
+    700 32px/1 var(--font-jetbrains),
+    monospace;
+}
+
+/* 「多久沒用」與「剩多久過期」兩條疊在同一格，換規則時一條收、一條長 */
+.bars {
+  display: grid;
+  align-items: center;
+}
+
+.bars > * {
+  grid-area: 1 / 1;
+}
+
+.barLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bar {
+  height: 26px;
+  border-radius: 13px;
+  background: var(--reel-tint-3);
+}
+
+.barText {
+  white-space: nowrap;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--reel-tint-3);
+}
+
+.barText.noBar {
+  color: var(--reel-muted);
+}
+
+/* ---------- 指令（只在「沒東西可刪」那一幕） ---------- */
+.cmds {
+  left: 71.12px;
+  width: 935.84px;
+  height: 72px;
+}
 
 /* ---------- 策略名稱分兩半 ---------- */
 .split {
-  position: absolute;
   left: 71.12px;
   width: 935.84px;
   display: flex;
@@ -21,33 +175,24 @@
 }
 
 .splitCode {
-  padding: 22px 36px;
-  border-radius: 24px;
+  padding-bottom: 10px;
   font:
-    700 84px/1 var(--font-jetbrains),
+    700 96px/1 var(--font-jetbrains),
     monospace;
-  background: var(--reel-code-bg);
-  border: 2px solid var(--reel-code-line);
-  color: var(--reel-code-property);
-}
-
-.splitCode.right {
-  color: var(--reel-code-value);
+  border-bottom: 8px solid currentColor;
 }
 
 .dash {
-  padding-top: 24px;
   font:
-    700 84px/1 var(--font-jetbrains),
+    700 96px/1 var(--font-jetbrains),
     monospace;
   color: var(--reel-muted);
 }
 
 .splitLabel {
-  font-size: 38px;
+  font-size: 40px;
   line-height: 1.3;
   font-weight: 700;
-  color: var(--reel-ok);
 }
 
 .splitOpt {
@@ -56,6 +201,28 @@
     monospace;
   color: var(--reel-muted);
   text-align: center;
+}
+
+/* ---------- 回顧 ---------- */
+.recap {
+  left: 73.04px;
+  width: 935.84px;
+  display: grid;
+  gap: 24px;
+}
+
+.recapLine {
+  padding: 26px 30px;
+  border-radius: 24px;
+  font-size: 36px;
+  line-height: 1.4;
+  background: var(--reel-card);
+  border: 2px solid var(--reel-line);
+}
+
+.recapLine b {
+  margin-right: 14px;
+  font-family: var(--font-jetbrains), monospace;
 }
 
 /* ---------- 怎麼選：策略對照表 ---------- */
@@ -78,6 +245,7 @@
     700 30px/1.2 var(--font-jetbrains),
     monospace;
   text-align: center;
+  color: var(--reel-tint-1);
 }
 
 .thead small,
@@ -94,6 +262,7 @@
   font-size: 30px;
   line-height: 1.2;
   font-weight: 700;
+  color: var(--reel-tint-3);
 }
 
 .rule small {

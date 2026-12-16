@@ -583,6 +583,7 @@ export const redisLruLfu: ReelDefinition = {
   Cover,
   build,
   music: {
+    style: "lofi",
     drop: 30,
     cues: [
       ...[4.05, 7.9, 19.25, FLOOD + 7.05, FLOOD + 7.3].map((at) => ({

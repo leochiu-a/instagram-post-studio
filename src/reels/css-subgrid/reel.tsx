@@ -688,6 +688,7 @@ export const cssSubgrid: ReelDefinition = {
   Scene,
   build,
   music: {
+    style: "lofi",
     drop: 17.5,
     cues: [
       ...[

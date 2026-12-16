@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import type { Timeline } from "@/lib/reel/timeline";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ReelDefinition, ReelMusic } from "@/lib/reel/types";
+import { MUSIC_STYLES } from "@/lib/reel/music";
+import type { MusicStyle } from "@/lib/reel/types";
 import { useReelAudio } from "@/lib/reel/use-reel-audio";
 import { REEL_CANVAS } from "@/lib/theme";
 import type { ThemeName } from "@/lib/types";
@@ -59,7 +61,8 @@ function PreviewView({ reel, initialTheme }: { reel: ReelDefinition; initialThem
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
-  useReelAudio(reel, { enabled: sound, playing, time });
+  const [style, setStyle] = useState(reel.music.style);
+  useReelAudio(reel, { enabled: sound, playing, time, style });
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
 
@@ -117,6 +120,20 @@ function PreviewView({ reel, initialTheme }: { reel: ReelDefinition; initialThem
         <p className="text-muted-foreground ml-auto hidden font-mono text-[0.7rem] tracking-wider tabular-nums sm:block">
           1080×1920 · {reel.duration}s · pnpm reel {reel.id} --theme {theme}
         </p>
+        {sound && (
+          <ToggleGroup
+            aria-label="配樂曲風"
+            value={[style]}
+            onValueChange={([next]) => next && setStyle(next as MusicStyle)}
+            variant="default"
+          >
+            {(Object.keys(MUSIC_STYLES) as MusicStyle[]).map((key) => (
+              <ToggleGroupItem key={key} value={key}>
+                {MUSIC_STYLES[key]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        )}
         {reel.Cover && (
           <ToggleGroup
             aria-label="畫面"

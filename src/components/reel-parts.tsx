@@ -7,6 +7,7 @@ const { contentLeft, contentWidth } = METRICS;
 /**
  * Reels 的大標 + 副標。大標走跟貼文同一套 RichText 標記，`**粗體**` 的顏色看這一幕的語氣：
  * 講問題的幕（對不齊、各自排版）是紅，講解法與結果的幕是萊姆綠。
+ * 片中用輔助色替某個概念上色時（例如範圍是 tint-1、規則是 tint-3），大標的粗體跟著用同一色。
  */
 export function Caption({
   name,
@@ -19,7 +20,7 @@ export function Caption({
   name: string;
   title: string;
   sub?: string;
-  tone?: "ok" | "bad";
+  tone?: "ok" | "bad" | "tint-1" | "tint-3";
   palette: Palette;
 }) {
   const c = REEL_METRICS.caption;

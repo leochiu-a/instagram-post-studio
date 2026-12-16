@@ -181,26 +181,6 @@
   color: var(--reel-tint-2);
 }
 
-/* TTL 那一行：有 TTL 的 key 是膠囊，拿掉 TTL 之後換成「沒設 TTL」，兩個疊在同一格 */
-.ttlRow {
-  display: grid;
-  justify-items: start;
-}
-
-.ttlRow > * {
-  grid-area: 1 / 1;
-}
-
-.ttl {
-  padding: 2px 14px;
-  border-radius: 999px;
-  font-size: 26px;
-  line-height: 1.4;
-  font-weight: 700;
-  color: var(--reel-ink);
-  background: var(--reel-tint-1);
-}
-
 /* 所有 grid 共用的聚焦單位 */
 .gridArea {
   position: absolute;
