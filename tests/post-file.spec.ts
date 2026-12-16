@@ -26,7 +26,7 @@ test("caption 用多行區塊寫進檔案，讀回來一字不差", async ({ app
 test("在 studio 改完存檔，caption、留言與 IG 連結都還在", async ({ page, app }) => {
   const { id } = await app.seed();
   const instagram = "https://www.instagram.com/p/abc/";
-  await files.updateMeta(id, { caption: CAPTION, comment: COMMENT, instagram });
+  await files.updateMeta(id, { caption: CAPTION, comment: COMMENT, aiGenerated: true, instagram });
 
   await page.goto(`/post/${id}`);
   await page.getByRole("button", { name: "設定" }).click();
@@ -34,5 +34,5 @@ test("在 studio 改完存檔，caption、留言與 IG 連結都還在", async (
   await expect.poll(() => app.read(id).then((saved) => saved?.handle)).toBe("@changed.handle");
 
   const { meta } = parsePostFile(id, await readSource(id));
-  expect(meta).toMatchObject({ caption: CAPTION, comment: COMMENT, instagram });
+  expect(meta).toMatchObject({ caption: CAPTION, comment: COMMENT, aiGenerated: true, instagram });
 });

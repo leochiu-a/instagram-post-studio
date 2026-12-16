@@ -1,6 +1,6 @@
 import type { PostFileMeta } from "../post-file";
 import type { createPostFiles } from "../post-files";
-import { readEnv } from "./env";
+import { readEnv, saveToken } from "./env";
 import { createInstagram, InstagramError } from "./graph";
 import { createTempImages } from "./r2";
 
@@ -65,6 +65,7 @@ export async function publishPost(options: PublishOptions): Promise<void> {
 
   log(`\n── caption（${meta.caption.length} 字）──\n${meta.caption || "（沒有寫）"}`);
   log(`\n── 第一則留言 ──\n${meta.comment || "（沒有寫）"}\n`);
+  if (meta.aiGenerated) log("會向 Instagram 標示為 AI 生成\n");
   if (options.dryRun) return;
 
   const env = await readEnv(options.envFile);
@@ -85,7 +86,11 @@ export async function publishPost(options: PublishOptions): Promise<void> {
       log(`上傳 ${index + 1}/${images.length}`);
     }
     for (const child of children) await instagram.waitUntilReady(child, signal);
-    const carousel = await instagram.createCarousel(account.id, children, meta.caption);
+    const carousel = await instagram.createCarousel(account.id, {
+      children,
+      caption: meta.caption,
+      aiGenerated: meta.aiGenerated,
+    });
     await instagram.waitUntilReady(carousel, signal);
 
     signal.throwIfAborted();
@@ -113,6 +118,13 @@ export async function publishPost(options: PublishOptions): Promise<void> {
         (error: Error) => log(`⚠ 留言沒有成功，請手動補上（${error.message}）`),
       );
     }
+    // 每發一篇就重新起算 60 天。放在最後，換不了也不影響已經發出去的貼文
+    await instagram
+      .refreshToken()
+      .then((token) => saveToken(options.envFile, token))
+      .catch((error: Error) => {
+        log(`⚠ token 沒有延長（${error.message}）。剛產生不到 24 小時是正常的，下次發布會再試`);
+      });
   } finally {
     const left = await temp.clear();
     if (left.length > 0) log(`⚠ R2 上有圖沒刪掉，請手動刪除：${left.join("、")}`);

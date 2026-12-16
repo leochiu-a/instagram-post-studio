@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { expect, test as base } from "./posts";
 import { startFakeInstagram } from "./fake-instagram";
 import { publishPost, type PublishOptions } from "../src/lib/instagram/publish";
@@ -89,6 +89,41 @@ test("照順序建立輪播、發布、補留言，最後清掉暫存圖", async
   // 發布之前不能先刪，發布之後要刪乾淨
   expect(ig.storedAtPublish()).toBe(3);
   expect(ig.stored.size).toBe(0);
+});
+
+test("發布後換成新 token 寫回 .env.local，其他行不動", async ({ ig, publish }, testInfo) => {
+  const envFile = testInfo.outputPath(".env.local");
+  const before = `# 我的註解\n${await readFile(envFile, "utf8")}\n`;
+  await writeFile(envFile, before);
+  const { output, error } = await publish();
+  expect(error).toBe("");
+  expect(ig.refreshed).toEqual([TOKEN]);
+  expect(await readFile(envFile, "utf8")).toBe(before.replace(TOKEN, "IGAA-new-token"));
+  expect(output).not.toContain("IGAA-new-token");
+});
+
+test("token 換不了只提醒，貼文照樣算發布成功", async ({ ig, slug, publish }, testInfo) => {
+  ig.failures.set("/refresh_access_token", { status: 400, message: `too new: ${TOKEN}` });
+  const { output, error } = await publish();
+  expect(error).toBe("");
+  expect(output).toContain("token 沒有延長");
+  expect(output).not.toContain(TOKEN);
+  expect((await metaOf(slug)).instagram).toBe("https://www.instagram.com/p/fake/");
+  expect(await readFile(testInfo.outputPath(".env.local"), "utf8")).toContain(TOKEN);
+});
+
+test("標了 aiGenerated 的貼文，只在輪播本身帶 AI 標示", async ({ ig, slug, publish }) => {
+  await files.updateMeta(slug, { aiGenerated: true });
+  const { output, error } = await publish();
+  expect(error).toBe("");
+  expect(output).toContain("AI 生成");
+  // 子圖帶這個參數 Instagram 會直接回錯
+  expect(ig.posts("/178/media").map((call) => call.body.is_ai_generated)).toEqual([
+    undefined,
+    undefined,
+    undefined,
+    true,
+  ]);
 });
 
 test("圖片還在處理時會等，處理完才發布", async ({ ig, publish }) => {

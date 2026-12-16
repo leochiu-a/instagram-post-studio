@@ -31,15 +31,18 @@ function field(reply: Record<string, unknown>, name: string): string {
   return String(value);
 }
 
+interface CarouselContent {
+  children: string[];
+  caption: string;
+  aiGenerated: boolean;
+}
+
 type Reply = Record<string, unknown> & { error?: { message?: string } };
 
 export function createInstagram(token: string, apiUrl: string, pollMs: number) {
-  /** 有 body 就是 POST，沒有就是 GET */
-  async function call(path: string, body?: object): Promise<Reply> {
-    // token 放 header，不放網址，錯誤訊息與 log 才不會帶到它
-    const response = await fetch(`${apiUrl}/${VERSION}/${path}`, {
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      ...(body && { method: "POST", body: JSON.stringify(body) }),
+  async function request(url: string, init: RequestInit): Promise<Reply> {
+    const response = await fetch(url, {
+      ...init,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     }).catch((error: Error) => {
       const { code } = (error.cause ?? {}) as { code?: string };
@@ -53,6 +56,13 @@ export function createInstagram(token: string, apiUrl: string, pollMs: number) {
     return reply;
   }
 
+  /** 有 body 就是 POST，沒有就是 GET */
+  const call = (path: string, body?: object) =>
+    request(`${apiUrl}/${VERSION}/${path}`, {
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      ...(body && { method: "POST", body: JSON.stringify(body) }),
+    });
+
   const create = async (path: string, body: object) => field(await call(path, body), "id");
 
   return {
@@ -62,10 +72,21 @@ export function createInstagram(token: string, apiUrl: string, pollMs: number) {
       const me = (Array.isArray(reply.data) ? reply.data[0] : reply) as Record<string, unknown>;
       return { id: field(me, "user_id"), username: field(me, "username") };
     },
+    /** 換一個從今天起算 60 天的 token。這支 API 只收網址參數，不收 header */
+    async refreshToken(): Promise<string> {
+      const query = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: token });
+      return field(await request(`${apiUrl}/refresh_access_token?${query}`, {}), "access_token");
+    },
     createImage: (userId: string, imageUrl: string) =>
       create(`${userId}/media`, { image_url: imageUrl, is_carousel_item: true }),
-    createCarousel: (userId: string, children: string[], caption: string) =>
-      create(`${userId}/media`, { media_type: "CAROUSEL", children: children.join(","), caption }),
+    createCarousel: (userId: string, { children, caption, aiGenerated }: CarouselContent) =>
+      create(`${userId}/media`, {
+        media_type: "CAROUSEL",
+        children: children.join(","),
+        caption,
+        // 只能標在輪播本身，標在子圖上會回錯
+        ...(aiGenerated && { is_ai_generated: true }),
+      }),
     publish: (userId: string, containerId: string) =>
       create(`${userId}/media_publish`, { creation_id: containerId }),
     comment: (mediaId: string, message: string) => create(`${mediaId}/comments`, { message }),

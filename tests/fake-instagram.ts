@@ -31,11 +31,13 @@ export async function startFakeInstagram() {
   const failures = new Map<string, { status: number; message: string }>();
   /** 容器的狀態，預設立刻處理完 */
   const state = { status: "FINISHED", pendingPolls: 0 };
+  /** 來換新 token 時帶的舊 token */
+  const refreshed: (string | null)[] = [];
   let nextId = 1;
 
   const server = createServer((request, response) => {
     void (async () => {
-      const path = new URL(request.url!, "http://localhost").pathname;
+      const { pathname: path, searchParams } = new URL(request.url!, "http://localhost");
       const raw = await readBody(request);
       const isJson = raw.length > 0 && request.headers["content-type"]?.includes("json");
       const method = request.method!;
@@ -59,6 +61,10 @@ export async function startFakeInstagram() {
         if (method === "DELETE") stored.delete(path);
         return reply(200, {});
       }
+      if (path === "/refresh_access_token") {
+        refreshed.push(searchParams.get("access_token"));
+        return reply(200, { access_token: "IGAA-new-token", expires_in: 5_183_944 });
+      }
       if (path.endsWith("/me")) return reply(200, { user_id: "178", username: "leo.web.dev" });
       if (path.endsWith("/media_publish")) storedAtPublish = stored.size;
       if (typeof body.image_url === "string") {
@@ -78,6 +84,7 @@ export async function startFakeInstagram() {
     url,
     calls,
     stored,
+    refreshed,
     fetched,
     storedAtPublish: () => storedAtPublish,
     failures,

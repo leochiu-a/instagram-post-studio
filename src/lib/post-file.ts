@@ -19,6 +19,8 @@ export interface PostFileMeta {
   /** 發到 Instagram 的內文與發布後自動補的第一則留言。studio 不顯示，直接在檔案裡改 */
   caption: string;
   comment: string;
+  /** 貼文裡有 AI 生成的圖：發布時向 Instagram 標示 */
+  aiGenerated: boolean;
   /**
    * 發布後的貼文網址。按下發布之前會先寫成 pending:<容器 id>，拿不到網址時是
    * media:<貼文 id>。只要有值，publish-ig 就會擋下來，不會重複發布
@@ -31,6 +33,7 @@ export const emptyMeta = (created: string): PostFileMeta => ({
   created,
   caption: "",
   comment: "",
+  aiGenerated: false,
   instagram: "",
 });
 
@@ -101,6 +104,7 @@ export function parsePostFile(id: string, source: string): { post: Post; meta: P
       // | 區塊結尾的換行是 YAML 的格式，不是內容
       caption: text(meta.caption).trimEnd(),
       comment: text(meta.comment).trimEnd(),
+      aiGenerated: meta.aiGenerated === true,
       instagram: text(meta.instagram),
     },
   };
@@ -117,6 +121,7 @@ export function serializePostFile(post: Post, meta: PostFileMeta): string {
       created: meta.created,
       ...(meta.caption && { caption: block(meta.caption) }),
       ...(meta.comment && { comment: block(meta.comment) }),
+      ...(meta.aiGenerated && { aiGenerated: true }),
       ...(meta.instagram && { instagram: meta.instagram }),
       ...(cta && {
         cta: {

@@ -125,9 +125,10 @@ pnpm publish-ig <slug>             # 看過預覽、輸入 y 之後才會上傳�
 
 要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
 [`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`，`comment` 會在發布後
-自動補成第一則留言；`instagram` 是發布後自動寫回的網址，有值就不會再發一次。
+自動補成第一則留言；`aiGenerated: true` 會向 Instagram 標示有 AI 生成的圖；`instagram` 是發布後自動寫回的網址，有值就不會再發一次。
 
 Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。
+token 每次發布後自動延長 60 天，新的值會寫回 `.env.local`。
 
 ## Reels
 
