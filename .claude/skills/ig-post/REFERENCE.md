@@ -57,9 +57,14 @@
 
 ## 配色
 
-`PALETTES` 只有 `dark`（135° 漸層 `#1d2a3a → #0c1320`、文字白）與 `light`
-（背景 `#f8f7f4`、文字 `#2b2d42`）兩套，在側欄「設定」切換。
-兩套共用 accent `#8d99ae` 與程式碼 chip（底 `#d8e2e6`、字 `#234b52`）。
+`PALETTES` 有三套，在側欄「設定」切換：
+
+- `dark`（深色）：炭黑底 `#111215` 加細方格、文字 `#f4f4f6`、accent `#fb923c`
+- `light`（淺色）：暖紙底 `#faf8f5 → #f3efe8` 加細點、文字 `#1c1917`、accent `#b43b0b`
+- `blue`（藍框）：深藍框 `#1e3a8a` 裡的淺底視窗 `#f8fafc`、文字 `#0f172a`、accent `#2563eb`
+
+程式碼 chip：`dark` 與 `light` 是底 `#d8e2e6`、字 `#234b52`，
+`blue` 是底 `#dbeafe`、字 `#1d4ed8`。
 
 ## 檔案就是真相
 

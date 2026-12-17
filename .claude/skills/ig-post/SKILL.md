@@ -23,7 +23,7 @@ Markdown 表達不了的欄位，正文就是草稿。**檔案就是真相** —
 title: "Chrome Built-in AI 與 WebMCP" # 清單上的名字，不是封面大標
 handle: "@leo.web.dev"
 timestamp: "3 min ago"
-theme: "light" # light / dark
+theme: "light" # light / dark / blue，照 docs/content-plan.md 的主題選
 created: "2026-08-30T15:08:50.000Z" # 清單排序用，建立後不再動它
 cta:
   subhead: "分享給你的朋友吧！"
@@ -110,7 +110,7 @@ cta:
 `> blockquote`、`#### ` 小標、`1. ` 有序列表、`[文字](連結)`。
 原文的引言是 blockquote，搬過來時要把 `>` 拿掉 —— 引言怎麼排看 COPY.md。
 
-版位座標、行數的推導、CTA 頁欄位、深淺配色與圖片來源限制在
+版位座標、行數的推導、CTA 頁欄位、三套配色與圖片來源限制在
 [`REFERENCE.md`](REFERENCE.md)；要改單頁而非重建全部頁面時也看那裡。
 
 ## 量

@@ -1,6 +1,6 @@
 import { parse as parseYaml, Scalar, stringify as stringifyYaml } from "yaml";
 import { ctaOf, parseMarkdown } from "./markdown";
-import type { Post, ThemeName } from "./types";
+import { THEME_NAMES, type Post } from "./types";
 
 /**
  * 一篇貼文在磁碟上長什麼樣。
@@ -53,8 +53,6 @@ function block(value: string): Scalar {
   return scalar;
 }
 
-const THEMES: readonly ThemeName[] = ["dark", "light"];
-
 function text(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
@@ -90,7 +88,7 @@ export function parsePostFile(id: string, source: string): PostEntry {
   const data = (frontmatter ? parseYaml(frontmatter) : null) ?? {};
   const meta = typeof data === "object" ? (data as Record<string, unknown>) : {};
   const cta = (meta.cta ?? {}) as Record<string, unknown>;
-  const theme = THEMES.find((each) => each === meta.theme) ?? "dark";
+  const theme = THEME_NAMES.find((each) => each === meta.theme) ?? "dark";
 
   return {
     post: {

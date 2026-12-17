@@ -1,4 +1,5 @@
-export type ThemeName = "dark" | "light";
+export const THEME_NAMES = ["dark", "light", "blue"] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];
 
 export type Slide =
   | {

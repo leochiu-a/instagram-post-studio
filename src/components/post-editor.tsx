@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AppWindowIcon,
   ArrowLeftIcon,
   FileArchiveIcon,
   FileTextIcon,
@@ -40,6 +41,7 @@ const APPLY_DELAY = 600;
 const THEMES: { value: ThemeName; label: string; icon: typeof MoonIcon }[] = [
   { value: "dark", label: "深色", icon: MoonIcon },
   { value: "light", label: "淺色", icon: SunIcon },
+  { value: "blue", label: "藍框", icon: AppWindowIcon },
 ];
 
 /**

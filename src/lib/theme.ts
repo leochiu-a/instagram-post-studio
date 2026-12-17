@@ -67,14 +67,14 @@ export const METRICS = {
 } as const;
 
 export interface Palette {
-  /** 背景，可以是漸層或純色 */
+  /** 背景，可以是漸層、純色或圖 */
   background: string;
   text: string;
   /** 頁首（handle / 時間）的顏色 */
   meta: string;
   /** 內文 **粗體** 的強調色 */
   accent: string;
-  /** `程式碼` chip：淺色圓角底 + 深色字，量自原稿 */
+  /** `程式碼` chip 的底與字 */
   code: { fill: string; text: string };
   /** SWIPE 膠囊底色 */
   swipeFill: string;
@@ -86,12 +86,7 @@ export interface Palette {
   arrow: string;
 }
 
-/**
- * 原稿的程式碼是深色字壓在淺色圓角底上（深淺兩版都一樣），
- * 所以 chip 不隨配色改變。圓角 12 也是量自原稿。
- */
-const CODE_CHIP = { fill: "#d8e2e6", text: "#234b52" } as const;
-
+/** chip 的圓角，量自原稿 */
 export const CODE_CHIP_RADIUS = 12;
 
 /**
@@ -110,30 +105,70 @@ export const CODE_CHIP_BOX = {
   padding: "0.075em 0.22em 0.25em",
 } as const;
 
+/** 藍框配色的背景：深藍外框裡一個淺底視窗，標題列有三個圓點。貼文與 Reels 的畫布高度不同，所以照尺寸畫 */
+function windowFrame({ width, height }: { width: number; height: number }): string {
+  const inset = 28;
+  const barBottom = 84;
+  const radius = 34;
+  const right = width - inset;
+  const dots = ["#3b82f6", "#60a5fa", "#93c5fd"]
+    .map((fill, i) => `<circle cx="${73 + i * 32}" cy="56" r="9" fill="${fill}"/>`)
+    .join("");
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+    `<rect width="${width}" height="${height}" fill="#1e3a8a"/>` +
+    `<rect x="${inset}" y="${inset}" width="${width - inset * 2}" height="${height - inset * 2}" rx="${radius}" fill="#f8fafc"/>` +
+    `<path d="M${inset} ${barBottom}V${inset + radius}a${radius} ${radius} 0 0 1 ${radius} -${radius}H${right - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${barBottom}z" fill="#dbeafe"/>` +
+    `${dots}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / ${width}px ${height}px no-repeat`;
+}
+
 export const PALETTES: Record<ThemeName, Palette> = {
+  // 炭黑底加細方格，上緣一點暖光。橘色只留給重點與 SWIPE，結尾的大膠囊用深灰，不然太刺眼
   dark: {
-    background: "linear-gradient(135deg, #1d2a3a 0%, #0c1320 100%)",
-    text: "#ffffff",
-    meta: "#ffffff",
-    accent: "#8d99ae",
-    code: CODE_CHIP,
-    swipeFill: "#2b2d42",
-    swipeText: "#ffffff",
-    ctaPillFill: "#234b52",
-    ctaPillText: "#f0efeb",
-    arrow: "#8d99ae",
+    background:
+      "radial-gradient(circle at 50% 0%, rgb(245 130 32 / 8%) 0%, transparent 55%), " +
+      "linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 40px 40px, " +
+      "linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 40px 40px, #111215",
+    text: "#f4f4f6",
+    meta: "#a1a1aa",
+    accent: "#fb923c",
+    code: { fill: "#d8e2e6", text: "#234b52" },
+    swipeFill: "#fb923c",
+    swipeText: "#111215",
+    ctaPillFill: "#232630",
+    ctaPillText: "#fb923c",
+    arrow: "#fb923c",
   },
+  // 暖紙底加細點，重點色用跟插圖橘同色系的磚紅
   light: {
-    background: "#f8f7f4",
-    text: "#2b2d42",
-    meta: "#234b52",
-    accent: "#8d99ae",
-    code: CODE_CHIP,
-    swipeFill: "#2b2d42",
+    background:
+      "radial-gradient(circle at 15% 12%, rgb(245 130 32 / 6%) 0%, transparent 45%), " +
+      "radial-gradient(rgb(28 25 23 / 5%) 1px, transparent 1px) 0 0 / 24px 24px, " +
+      "linear-gradient(180deg, #faf8f5 0%, #f3efe8 100%)",
+    text: "#1c1917",
+    meta: "#6b6257",
+    accent: "#b43b0b",
+    code: { fill: "#d8e2e6", text: "#234b52" },
+    swipeFill: "#1c1917",
+    swipeText: "#faf8f5",
+    ctaPillFill: "#1c1917",
+    ctaPillText: "#faf8f5",
+    arrow: "#b43b0b",
+  },
+  // 淺底視窗放在深藍框裡，顏色都取自 Tailwind 的 blue 與 slate。SWIPE 膠囊要跟外框同色，
+  // 看起來才像從框上長出來的；換成別的藍會把框的右下角切斷
+  blue: {
+    background: windowFrame(CANVAS),
+    text: "#0f172a",
+    meta: "#475569",
+    accent: "#2563eb",
+    code: { fill: "#dbeafe", text: "#1d4ed8" },
+    swipeFill: "#1e3a8a",
     swipeText: "#ffffff",
-    ctaPillFill: "#234b52",
-    ctaPillText: "#f0efeb",
-    arrow: "#8d99ae",
+    ctaPillFill: "#0f172a",
+    ctaPillText: "#ffffff",
+    arrow: "#2563eb",
   },
 };
 
@@ -197,14 +232,15 @@ export interface ReelColors {
 }
 
 /**
- * Reels 自己的配色，深淺兩套，跟貼文一樣用 ThemeName 切換。
- * 貼文是停下來慢慢讀的，所以整套低飽和；影片是被滑過去的，那組灰藍在手機上太淡，
+ * Reels 自己的配色，跟貼文一樣用 ThemeName 切換。
+ * 貼文是停下來慢慢讀的，重點色只有一個；影片是被滑過去的，要靠顏色分出對錯與品牌，
  * 所以 reel 另外配色。版位、字體、行內標記、結尾 CTA 仍然跟貼文共用，只換顏色。
  *
  * - dark：近黑底 + 紫色品牌、萊姆綠對、紅錯（使用者比過多組後選定）
  * - light：Catppuccin Latte 的官方色票（github.com/catppuccin/palette），藍色品牌、綠對、紅錯。
  *   Latte 的語法色是粉彩，放在淺灰底上對比只有 2～2.8:1，所以程式碼區塊改用同家族的
  *   Catppuccin Mocha（深底）—— 淺色頁面配深色程式碼，Tailwind、Stripe 的文件也是這樣做
+ * - blue：跟貼文同一個藍框視窗，藍色品牌、綠對、紅錯，程式碼區塊用深底
  */
 export const REEL_THEMES: Record<ThemeName, ReelColors> = {
   dark: {
@@ -262,6 +298,32 @@ export const REEL_THEMES: Record<ThemeName, ReelColors> = {
       highlight: "#a6e3a1", // green
     },
   },
+  blue: {
+    background: windowFrame(REEL_CANVAS),
+    text: "#0f172a",
+    muted: "#475569",
+    brand: "#2563eb",
+    brandInk: "#ffffff",
+    ok: "#15803d",
+    bad: "#dc2626",
+    ink: "#ffffff",
+    card: "#eff6ff",
+    panel: "#dbeafe",
+    line: "#bfdbfe",
+    tints: ["#2563eb", "#0f766e", "#7c3aed"],
+    chip: "#1d4ed8",
+    code: {
+      background: "#0f172a",
+      text: "#e6ecfa",
+      line: "#334155",
+      selector: "#f9e2af",
+      property: "#89dceb",
+      value: "#fab387",
+      comment: "#8390b0",
+      error: "#f38ba8",
+      highlight: "#a6e3a1",
+    },
+  },
 };
 
 /** ReelStage 把目前配色設成根節點上的這些 CSS 變數，場景元件與 CSS module 只認變數 */
@@ -294,7 +356,7 @@ export function reelCssVars(c: ReelColors) {
 }
 
 /**
- * 交給 RichText / CtaBody 的 Palette。全部是 CSS 變數，所以同一份場景深淺都能用。
+ * 交給 RichText / CtaBody 的 Palette。全部是 CSS 變數，所以同一份場景每套配色都能用。
  * **粗體** 的顏色由大標的語氣決定（見 Caption），這裡預設是 ok。
  */
 export const REEL_PALETTE: Palette = {

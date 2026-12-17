@@ -26,7 +26,7 @@ src/reels/<id>/reel.module.css  ← 只管版面，顏色一律吃 --reel-* 變�
 2. 複製 `src/reels/css-subgrid/` 成 `src/reels/<id>/`，改 `Scene` 與 `build`。
 3. 在 `src/reels/index.ts` 的 `REELS` 加上它。
 4. 驗（見〈驗〉），修到四項都過。
-5. `pnpm reel <id> --theme dark` 與 `--theme light` 各輸出一支（`renders/<id>-<theme>.mp4`），
+5. `pnpm reel <id> --theme dark`、`--theme light`、`--theme blue` 各輸出一支（`renders/<id>-<theme>.mp4`），
    用 SendUserFile 交給使用者。
 6. 有做封面（`Cover`）的話，`pnpm reel <id> --cover` 輸出 `renders/<id>-<theme>-cover.png`，一起交出去。
 
@@ -42,7 +42,7 @@ export const cssHas: ReelDefinition = {
   handle: "@leo.web.dev",
   series: "CSS 小技巧", // 頁首左邊紫色膠囊裡的系列名
   tag: ":has()", // 膠囊右邊的主題；帳號（handle）在頁首最右邊
-  theme: "dark", // 預設配色；預覽頁可以切、輸出時 --theme 覆寫
+  theme: "dark", // 預設配色，照 docs/content-plan.md 的主題選；預覽頁可以切、輸出時 --theme 覆寫
   duration: 35, // 秒，必須是 2.5 的倍數（見〈配樂〉）
   poster: 15, // 首頁縮圖停在哪一秒：挑「結果」那一幕，不要挑開場
   Cover, // 選填：發 Reels 時另外上傳的封面，也是首頁縮圖（見〈封面〉）
@@ -76,14 +76,15 @@ Scene 把**整支影片會出現的所有東西**同時渲染出來，全部絕�
 
 ### 配色與版位
 
-顏色只能從 `theme.ts` 的 `REEL_THEMES` 拿，深淺兩套（使用者比過十幾組後定案）：
+顏色只能從 `theme.ts` 的 `REEL_THEMES` 拿，共三套（`dark` 與 `light` 是使用者比過十幾組後定案的）：
 
 - **dark**：近黑底 + 紫色品牌、萊姆綠對、紅錯，背景有紫與綠兩團光
 - **light**：Catppuccin Latte 的官方色票，藍色品牌、綠對、紅錯
+- **blue**：深藍外框裡的淺底視窗，藍色品牌、綠對、紅錯
 
 版位、字體、行內標記、結尾 CTA 跟貼文共用，只換顏色。`ReelStage` 依 theme 把配色設成根節點上的
 CSS 變數；Scene 拿到的 `palette`（`REEL_PALETTE`）與 CSS module **都只認變數**，所以同一份
-場景兩套配色都能用。**在 Scene、CSS、build 裡都不要寫死顏色**，連 `rgb(... / 20%)` 這種
+場景三套配色都能用。**在 Scene、CSS、build 裡都不要寫死顏色**，連 `rgb(... / 20%)` 這種
 半透明也一樣 —— 用 `color-mix(in srgb, var(--reel-ok) 20%, transparent)`，不然淺色版會殘留深色版的顏色。
 可用的變數：
 
@@ -105,8 +106,8 @@ CSS 變數；Scene 拿到的 `palette`（`REEL_PALETTE`）與 CSS module **都�
 面板圓角 24～28，底是 `--reel-card` 或 `--reel-panel`、框是 `2px solid var(--reel-line)`。
 **程式碼一律用 `--reel-code-*`，不要用頁面的顏色排程式碼**：淺色版頁面的粉彩色放在淺底上對比只有 2～2.8:1，
 使用者實際回饋過看不到；程式碼區塊有自己的深底才讀得清楚。畫面上任何一段程式碼（包括結尾總結）都放進 code 面板。
-需要新角色就在 `ReelColors` 加欄位、兩套都填、在 `reelCssVars` 補上變數，並寫明它的意思。
-改完配色兩套都要截定格看（淺底上最容易出問題的是壓在彩色上的字，`--reel-ink` / `--reel-brand-ink`）。
+需要新角色就在 `ReelColors` 加欄位、三套都填、在 `reelCssVars` 補上變數，並寫明它的意思。
+改完配色三套都要截定格看（淺底上最容易出問題的是壓在彩色上的字，`--reel-ink` / `--reel-brand-ink`）。
 字體只有 `var(--font-slide)`（Noto Sans TC 400/700）與 `var(--font-jetbrains)`；
 沒載 800，寫 800 會被瀏覽器假粗體。
 

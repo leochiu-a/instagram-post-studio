@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ReelClient } from "./reel-client";
+import { THEME_NAMES } from "@/lib/types";
 import { findReel } from "@/reels";
 
 export default async function ReelPage(props: PageProps<"/reel/[id]">) {
@@ -12,7 +13,7 @@ export default async function ReelPage(props: PageProps<"/reel/[id]">) {
       id={id}
       render={render !== undefined}
       cover={cover !== undefined}
-      theme={theme === "dark" || theme === "light" ? theme : undefined}
+      theme={THEME_NAMES.find((each) => each === theme)}
     />
   );
 }

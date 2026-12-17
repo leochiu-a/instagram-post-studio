@@ -39,7 +39,7 @@ try {
   process.exit(1);
 }
 const post = await readFile(postPath, "utf8").catch(() => "");
-const theme = /^theme:\s*"?(dark|light)"?/m.exec(post)?.[1] ?? "light";
+const theme = /^theme:\s*"?(\w+)"?/m.exec(post)?.[1] ?? "light";
 
 await mkdir(imageDir, { recursive: true });
 await mkdir(previewDir, { recursive: true });

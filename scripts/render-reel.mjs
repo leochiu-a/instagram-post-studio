@@ -1,4 +1,4 @@
-// 把一支 reel 輸出成 MP4：pnpm reel <id> [--theme dark|light] → renders/<id>-<theme>.mp4
+// 把一支 reel 輸出成 MP4：pnpm reel <id> [--theme dark|light|blue] → renders/<id>-<theme>.mp4
 // 只截幾張定格檢查版面：pnpm reel <id> --stills 2.8,15,39.5 → renders/<id>-<theme>-stills/*.png
 // 輸出封面（發 Reels 時另外上傳的圖）：pnpm reel <id> --cover → renders/<id>-<theme>-cover.png
 // 試別的配樂曲風：pnpm reel <id> --music piano → renders/<id>-<theme>-piano.mp4（lofi／piano／pulse）
@@ -15,11 +15,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 // Node 24 會直接剝掉型別執行 .ts；配樂跟預覽頁用的是同一份合成程式
 import { encodeWav, synthesizeMusic } from "../src/lib/reel/music.ts";
+import { THEME_NAMES } from "../src/lib/types.ts";
 
 const FPS = 30;
 const PORT = 3210;
 const USAGE =
-  "用法：pnpm reel <id> [--theme dark|light] [--stills 秒數,秒數…] [--cover] [--music lofi|piano|pulse]，例如 pnpm reel css-subgrid --theme light";
+  "用法：pnpm reel <id> [--theme dark|light|blue] [--stills 秒數,秒數…] [--cover] [--music lofi|piano|pulse]，例如 pnpm reel css-subgrid --theme light";
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
@@ -33,7 +34,7 @@ const [id] = positionals;
 const stills = values.stills?.split(",").filter(Boolean).map(Number) ?? null;
 if (
   !id ||
-  (values.theme && !["dark", "light"].includes(values.theme)) ||
+  (values.theme && !THEME_NAMES.includes(values.theme)) ||
   (values.music && !["lofi", "piano", "pulse"].includes(values.music)) ||
   stills?.length === 0
 ) {

@@ -74,14 +74,13 @@ frontmatter 只放 Markdown 表達不了的東西：帳號、配色、結尾 CTA
 | 封面大標        | 88px bold / line-height 1.5，y=818                                              |
 | 封面圖片        | 寬 935.84、高度隨比例（上限 510），底邊錨在大標上方 48，不裁圖                  |
 | SWIPE 膠囊      | 395.92×124.93 @ (754.77, 1261.75)，刻意超出畫布只露一角                         |
-| 結尾頁          | 38.67 小標 + 78.67 大標 + `#234b52` 膠囊裡的四個互動 icon                       |
+| 結尾頁          | 38.67 小標 + 78.67 大標 + 膠囊裡的四個互動 icon                                 |
 
 配色定義在同一支檔案的 `PALETTES`：
 
-- **深色**：背景 135° 漸層 `#1d2a3a → #0c1320`、文字 `#ffffff`
-- **淺色**：背景 `#f8f7f4`、文字 `#2b2d42`、強調 `#8d99ae`
-
-> Canva 的深色頁把程式碼字設成 `#234b52`，在深底上幾乎看不見；這裡兩個配色都用 `#8d99ae`。
+- **深色**（`dark`）：炭黑底 `#111215` 加細方格、文字 `#f4f4f6`、強調 `#fb923c`
+- **淺色**（`light`）：暖紙底 `#faf8f5 → #f3efe8` 加細點、文字 `#1c1917`、強調 `#b43b0b`
+- **藍框**（`blue`）：深藍框 `#1e3a8a` 裡的淺底視窗 `#f8fafc`、文字 `#0f172a`、強調 `#2563eb`
 
 ## Markdown 語法
 
@@ -134,7 +133,7 @@ Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，�
 ## Reels
 
 除了 1080×1350 的貼文，也能做 1080×1920 的 Reels 短片。首頁下方的 REELS 區塊列出所有影片，
-點進去是可以播放、拖時間軸、切換深淺配色的預覽（`/reel/<id>`）。
+點進去是可以播放、拖時間軸、換配色的預覽（`/reel/<id>`）。
 
 ```bash
 pnpm dev -p 3210        # 輸出要用開著的 dev server
@@ -154,9 +153,9 @@ Reels 是手寫的動畫腳本，沒辦法像貼文一樣從 Markdown 產生，�
   [`src/lib/reel/music.ts`](src/lib/reel/music.ts) 即時合成，沒有版權問題；預覽頁與輸出共用同一份，預覽聽到的就是輸出的配樂。
 
 版位、字體、行內標記、結尾 CTA 跟貼文共用；顏色是 [`theme.ts`](src/lib/theme.ts) 裡另外的 `REEL_THEMES`
-—— 影片是被滑過去的，貼文那組低飽和色在影片裡太淡。深色是近黑底 + 紫色品牌，淺色是
-[Catppuccin Latte](https://github.com/catppuccin/palette)。配色以 CSS 變數交給場景，
-所以同一支 reel 兩套都能輸出。
+—— 影片是被滑過去的，要靠顏色分出對錯與品牌，貼文只有一個重點色不夠用。深色是近黑底 + 紫色品牌，淺色是
+[Catppuccin Latte](https://github.com/catppuccin/palette)，藍框是深藍外框裡的淺底視窗。配色以 CSS 變數交給場景，
+所以同一支 reel 三套都能輸出。
 
 輸出腳本（[`scripts/render-reel.mjs`](scripts/render-reel.mjs)）透過 Playwright 開本機的
 Google Chrome（`channel: "chrome"`），逐格截圖後交給 ffmpeg 壓片，所以需要裝好 Chrome 與 ffmpeg。
