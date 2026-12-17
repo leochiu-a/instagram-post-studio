@@ -53,7 +53,7 @@ function Cover({ post }: { post: Post }) {
           <SlideCard
             slide={cover}
             handle={post.handle}
-            timestamp={post.timestamp}
+            topic={post.topic}
             theme={post.theme}
             decorative
           />

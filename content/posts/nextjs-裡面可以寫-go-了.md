@@ -1,7 +1,7 @@
 ---
 title: "Next.js 裡面可以寫 Go 了"
 handle: "@leo.web.dev"
-timestamp: "3 min ago"
+topic: "3 min ago"
 theme: "light"
 created: "2026-12-16T12:00:00.000Z"
 caption: |-

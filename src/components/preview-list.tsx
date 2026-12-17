@@ -27,7 +27,7 @@ const MAX_SCALE = 0.9;
 interface PreviewListProps {
   slides: Slide[];
   handle: string;
-  timestamp: string;
+  topic: string;
   theme: ThemeName;
   activeId: string | null;
   onSelect: (id: string) => void;
@@ -43,7 +43,7 @@ interface PreviewListProps {
 export function PreviewList({
   slides,
   handle,
-  timestamp,
+  topic,
   theme,
   activeId,
   onSelect,
@@ -120,7 +120,7 @@ export function PreviewList({
                   <SlideCard
                     slide={slide}
                     handle={handle}
-                    timestamp={timestamp}
+                    topic={topic}
                     theme={theme}
                     onEdit={(changes) => onEdit(slide.id, changes)}
                   />

@@ -96,7 +96,7 @@ export function parsePostFile(id: string, source: string): PostEntry {
       // 標題空著就用檔名頂替，清單上才不會出現一格沒有名字的貼文
       title: text(meta.title) || id,
       handle: text(meta.handle),
-      timestamp: text(meta.timestamp),
+      topic: text(meta.topic),
       theme,
       draft: body,
       slides: parseMarkdown(body, {
@@ -124,7 +124,7 @@ export function serializePostFile(post: Post, meta: PostFileMeta): string {
     {
       title: post.title,
       handle: post.handle,
-      timestamp: post.timestamp,
+      topic: post.topic,
       theme: post.theme,
       created: meta.created,
       ...(meta.caption && { caption: block(meta.caption) }),

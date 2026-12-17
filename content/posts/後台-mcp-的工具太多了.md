@@ -1,7 +1,7 @@
 ---
 title: "後台 MCP 的工具太多了"
 handle: "@leo.web.dev"
-timestamp: "3 min ago"
+topic: "3 min ago"
 theme: "light"
 created: "2026-11-19T12:00:00.000Z"
 cta:

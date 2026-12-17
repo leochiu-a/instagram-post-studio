@@ -327,11 +327,12 @@ export function PostEditor({ postId }: { postId: string }) {
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="post-timestamp">時間</FieldLabel>
+                    <FieldLabel htmlFor="post-topic">主題</FieldLabel>
                     <Input
-                      id="post-timestamp"
-                      value={post.timestamp}
-                      onChange={(event) => update({ timestamp: event.target.value })}
+                      id="post-topic"
+                      placeholder="後端"
+                      value={post.topic}
+                      onChange={(event) => update({ topic: event.target.value })}
                     />
                   </Field>
                 </FieldGroup>
@@ -412,7 +413,7 @@ export function PostEditor({ postId }: { postId: string }) {
             <PreviewList
               slides={post.slides}
               handle={post.handle}
-              timestamp={post.timestamp}
+              topic={post.topic}
               theme={post.theme}
               activeId={activeId}
               onSelect={setActiveId}
@@ -438,7 +439,7 @@ export function PostEditor({ postId }: { postId: string }) {
           <SlideFilmstrip
             slides={post.slides}
             handle={post.handle}
-            timestamp={post.timestamp}
+            topic={post.topic}
             theme={post.theme}
             activeId={activeId}
             onSelect={(id) => {

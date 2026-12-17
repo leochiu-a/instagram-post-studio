@@ -36,12 +36,12 @@ interface ThumbProps {
   index: number;
   active: boolean;
   handle: string;
-  timestamp: string;
+  topic: string;
   theme: ThemeName;
   onSelect: (id: string) => void;
 }
 
-function Thumb({ slide, index, active, handle, timestamp, theme, onSelect }: ThumbProps) {
+function Thumb({ slide, index, active, handle, topic, theme, onSelect }: ThumbProps) {
   const { ref, handleRef, isDragSource } = useSortable({ id: slide.id, index });
 
   return (
@@ -69,7 +69,7 @@ function Thumb({ slide, index, active, handle, timestamp, theme, onSelect }: Thu
         style={{ width: THUMB_WIDTH, height: CANVAS.height * THUMB_SCALE }}
       >
         <div style={{ transform: `scale(${THUMB_SCALE})`, transformOrigin: "top left" }}>
-          <SlideCard slide={slide} handle={handle} timestamp={timestamp} theme={theme} decorative />
+          <SlideCard slide={slide} handle={handle} topic={topic} theme={theme} decorative />
         </div>
       </button>
     </li>
@@ -79,7 +79,7 @@ function Thumb({ slide, index, active, handle, timestamp, theme, onSelect }: Thu
 interface SlideFilmstripProps {
   slides: Slide[];
   handle: string;
-  timestamp: string;
+  topic: string;
   theme: ThemeName;
   activeId: string | null;
   onSelect: (id: string) => void;
@@ -98,7 +98,7 @@ interface SlideFilmstripProps {
 export function SlideFilmstrip({
   slides,
   handle,
-  timestamp,
+  topic,
   theme,
   activeId,
   onSelect,
@@ -144,7 +144,7 @@ export function SlideFilmstrip({
               index={index}
               active={activeId === slide.id}
               handle={handle}
-              timestamp={timestamp}
+              topic={topic}
               theme={theme}
               onSelect={onSelect}
             />

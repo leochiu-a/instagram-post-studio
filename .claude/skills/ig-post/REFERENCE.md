@@ -69,7 +69,7 @@
 ## 檔案就是真相
 
 一篇貼文是 `content/posts/<檔名>.md`：frontmatter 放 Markdown 表達不了的東西
-（`title` / `handle` / `timestamp` / `theme` / `created` / `cta`），正文就是這份
+（`title` / `handle` / `topic` / `theme` / `created` / `cta`），正文就是這份
 Markdown。頁面不存檔，每次讀檔用 `parseMarkdown` 現算。
 
 ## 兩種編輯模式

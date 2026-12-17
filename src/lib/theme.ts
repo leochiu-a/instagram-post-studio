@@ -70,10 +70,12 @@ export interface Palette {
   /** 背景，可以是漸層、純色或圖 */
   background: string;
   text: string;
-  /** 頁首（handle / 時間）的顏色 */
+  /** 頁首 handle 的顏色 */
   meta: string;
-  /** 內文 **粗體** 的強調色 */
+  /** 內文 **粗體** 的強調色，也是頁首主題標籤的底色 */
   accent: string;
+  /** 壓在 accent 底色上的字 */
+  accentInk: string;
   /** `程式碼` chip 的底與字 */
   code: { fill: string; text: string };
   /** SWIPE 膠囊底色 */
@@ -133,6 +135,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     text: "#f4f4f6",
     meta: "#a1a1aa",
     accent: "#fb923c",
+    accentInk: "#111215",
     code: { fill: "#d8e2e6", text: "#234b52" },
     swipeFill: "#fb923c",
     swipeText: "#111215",
@@ -149,6 +152,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     text: "#1c1917",
     meta: "#6b6257",
     accent: "#b43b0b",
+    accentInk: "#faf8f5",
     code: { fill: "#d8e2e6", text: "#234b52" },
     swipeFill: "#1c1917",
     swipeText: "#faf8f5",
@@ -163,6 +167,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     text: "#0f172a",
     meta: "#475569",
     accent: "#2563eb",
+    accentInk: "#ffffff",
     code: { fill: "#dbeafe", text: "#1d4ed8" },
     swipeFill: "#1e3a8a",
     swipeText: "#ffffff",
@@ -364,6 +369,7 @@ export const REEL_PALETTE: Palette = {
   text: "var(--reel-text)",
   meta: "var(--reel-muted)",
   accent: "var(--reel-ok)",
+  accentInk: "var(--reel-ink)",
   code: {
     fill: "color-mix(in srgb, var(--reel-chip) 14%, transparent)",
     text: "var(--reel-chip)",

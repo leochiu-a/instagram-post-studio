@@ -65,4 +65,4 @@ export const SLIDES = parseMarkdown(BODY, CTA);
 
 export const TITLE = "版型驗證";
 export const HANDLE = "@leo.web.dev";
-export const TIMESTAMP = "3 min ago";
+export const TOPIC = "後端";

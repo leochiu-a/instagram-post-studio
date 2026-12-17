@@ -1,7 +1,7 @@
 ---
 title: "Chrome Built-in AI 與 WebMCP"
 handle: "@leo.web.dev"
-timestamp: "3 min ago"
+topic: "3 min ago"
 theme: "dark"
 created: "2026-08-30T15:08:50.000Z"
 cta:

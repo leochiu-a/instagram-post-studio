@@ -37,7 +37,8 @@ export type Post = {
   /** 清單上顯示的名稱，也決定匯出的檔名 */
   title: string;
   handle: string;
-  timestamp: string;
+  /** 頁首右邊的主題標籤，例如「後端」。空字串就不顯示 */
+  topic: string;
   theme: ThemeName;
   /** 由 draft 解析出來的頁面（見 markdown.ts）。存檔時不寫進去，讀檔時再算一次。 */
   slides: Slide[];

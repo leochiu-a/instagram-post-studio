@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Verified Bots"
 handle: "@leo.web.dev"
-timestamp: "3 min ago"
+topic: "3 min ago"
 theme: "dark"
 created: "2026-11-24T12:00:00.000Z"
 cta:

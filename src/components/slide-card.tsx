@@ -38,11 +38,11 @@ function ImageSlot({
 
 export function Header({
   handle,
-  timestamp,
+  topic,
   palette,
 }: {
   handle: string;
-  timestamp: string;
+  topic: string;
   palette: Palette;
 }) {
   return (
@@ -54,13 +54,29 @@ export function Header({
         width: contentWidth,
         display: "flex",
         justifyContent: "space-between",
+        alignItems: "center",
         fontSize: METRICS.header.fontSize,
         lineHeight: METRICS.header.lineHeight,
         color: palette.meta,
       }}
     >
       <span>{handle}</span>
-      <span>{timestamp}</span>
+      {topic && (
+        <span
+          style={{
+            // 負 margin 抵掉 padding，標籤再高也不會把 handle 往下推
+            margin: "-12px 0",
+            padding: "8px 26px",
+            borderRadius: 999,
+            fontSize: 36,
+            fontWeight: 700,
+            background: palette.accent,
+            color: palette.accentInk,
+          }}
+        >
+          {topic}
+        </span>
+      )}
     </div>
   );
 }
@@ -394,7 +410,7 @@ export function CtaBody({
 interface SlideCardProps {
   slide: Slide;
   handle: string;
-  timestamp: string;
+  topic: string;
   theme: ThemeName;
   /**
    * 縮圖用。匯出是靠 data-slide-id 找節點的（querySelector 只會拿第一個），
@@ -409,7 +425,7 @@ interface SlideCardProps {
  * 一張貼文頁。永遠以 1080×1350 的真實尺寸渲染，
  * 縮放交給外層的 transform 處理，這樣匯出時才會逐 px 對得上 Canva。
  */
-export function SlideCard({ slide, handle, timestamp, theme, decorative, onEdit }: SlideCardProps) {
+export function SlideCard({ slide, handle, topic, theme, decorative, onEdit }: SlideCardProps) {
   const palette = PALETTES[theme];
   return (
     <div
@@ -428,9 +444,7 @@ export function SlideCard({ slide, handle, timestamp, theme, decorative, onEdit 
       }}
     >
       {/* Canva 原稿只有封面與結尾頁有頁首；內頁的同一條線上放的是頁碼與標題 */}
-      {slide.kind !== "content" && (
-        <Header handle={handle} timestamp={timestamp} palette={palette} />
-      )}
+      {slide.kind !== "content" && <Header handle={handle} topic={topic} palette={palette} />}
       {slide.kind === "cover" && <CoverBody slide={slide} palette={palette} onEdit={onEdit} />}
       {slide.kind === "content" && <ContentBody slide={slide} palette={palette} onEdit={onEdit} />}
       {slide.kind === "cta" && <CtaBody slide={slide} palette={palette} onEdit={onEdit} />}

@@ -22,7 +22,7 @@ Markdown 表達不了的欄位，正文就是草稿。**檔案就是真相** —
 ---
 title: "Chrome Built-in AI 與 WebMCP" # 清單上的名字，不是封面大標
 handle: "@leo.web.dev"
-timestamp: "3 min ago"
+topic: "AI 開發" # 頁首右邊的標籤，照 docs/content-plan.md：前端 / 後端 / AI 開發 / 雙週報 / 產品思維
 theme: "light" # light / dark / blue，照 docs/content-plan.md 的主題選
 created: "2026-08-30T15:08:50.000Z" # 清單排序用，建立後不再動它
 cta:
@@ -38,7 +38,7 @@ cta:
 ```
 
 少寫欄位不會報錯，會靜靜地變成別的樣子：`theme` 掉了整篇變深色、`title` 掉了用
-檔名頂替、`handle` 與 `timestamp` 掉了封面就少一行帳號。`cta` 那四個數字整組照抄，
+檔名頂替、`handle` 與 `topic` 掉了封面就少一行帳號。`cta` 那四個數字整組照抄，
 其餘每篇自己填。
 
 要發到 Instagram 的內文寫在 `caption`，發布後自動補的第一則留言寫在 `comment`

@@ -56,6 +56,16 @@ test("每一種配色都存得進檔案，清單也標出來", async ({ page, ap
   await expect(page.locator("li", { hasText: id }).getByText(/^BLUE ·/)).toBeAttached();
 });
 
+test("在設定填的主題會出現在封面頁首，也存進檔案", async ({ page, app }) => {
+  const { id } = await app.seed();
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "設定" }).click();
+  await page.getByLabel("主題").fill("雙週報");
+
+  await expect(page.locator("[data-slide-id]").first().getByText("雙週報")).toBeVisible();
+  await expect.poll(() => app.read(id).then((saved) => saved?.topic)).toBe("雙週報");
+});
+
 test("在發布面板填的內容會存檔，清單標成已發布", async ({ page, app }) => {
   const { id, title } = await app.seed();
   const instagram = "https://www.instagram.com/p/abc/";

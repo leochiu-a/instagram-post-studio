@@ -40,7 +40,7 @@ function asPost(value: unknown): Post {
     post === null ||
     typeof post.title !== "string" ||
     typeof post.handle !== "string" ||
-    typeof post.timestamp !== "string" ||
+    typeof post.topic !== "string" ||
     typeof post.draft !== "string" ||
     !THEME_NAMES.includes(post.theme) ||
     !Array.isArray(post.slides as Slide[])

@@ -123,10 +123,7 @@ export function createPostFiles(root: string) {
     const created = new Date().toISOString();
     await writeFile(
       postPath(slug),
-      serializePostFile(
-        { ...post, title, handle: "@leo.web.dev", timestamp: "3 min ago" },
-        emptyMeta(created),
-      ),
+      serializePostFile({ ...post, title, handle: "@leo.web.dev", topic: "" }, emptyMeta(created)),
       "utf8",
     );
     return read(slug);

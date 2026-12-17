@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test as base } from "@playwright/test";
-import { BODY, CTA, HANDLE, TIMESTAMP, TITLE } from "./fixture";
+import { BODY, CTA, HANDLE, TOPIC, TITLE } from "./fixture";
 import { emptyMeta, parsePostFile, serializePostFile } from "../src/lib/post-file";
 import { parseMarkdown } from "../src/lib/markdown";
 import type { Post } from "../src/lib/types";
@@ -49,7 +49,7 @@ export const test = base.extend<{ app: Fixture }>({
         // 標題帶上 tag：清單上會有別的 test 的貼文，選取器要指得到自己這一篇
         title: `${overrides?.title ?? TITLE} ${tag}`,
         handle: HANDLE,
-        timestamp: TIMESTAMP,
+        topic: TOPIC,
         theme: "dark",
         draft,
         slides: parseMarkdown(draft, CTA),
