@@ -1,6 +1,15 @@
 export const THEME_NAMES = ["dark", "light", "blue"] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
+/** 貼文的主題（頁首標籤上的字）與它固定的配色，分法看 docs/content-plan.md */
+export const TOPIC_THEMES: Record<string, ThemeName> = {
+  前端: "dark",
+  後端: "dark",
+  "AI 開發": "blue",
+  雙週報: "blue",
+  產品思維: "light",
+};
+
 export type Slide =
   | {
       id: string;

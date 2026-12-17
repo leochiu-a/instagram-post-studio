@@ -37,33 +37,23 @@ test("在 studio 改完存檔，caption、留言與 IG 連結都還在", async (
   expect(meta).toMatchObject({ caption: CAPTION, comment: COMMENT, aiGenerated: true, instagram });
 });
 
-test("每一種配色都存得進檔案，清單也標出來", async ({ page, app }) => {
+test("選主題會更新封面標籤、套用固定配色，並存進檔案", async ({ page, app }) => {
   const { id } = await app.seed();
   await page.goto(`/post/${id}`);
   await page.getByRole("button", { name: "設定" }).click();
 
-  for (const [label, theme] of [
-    ["藍框", "blue"],
-    ["淺色", "light"],
-    ["深色", "dark"],
-    ["藍框", "blue"],
+  for (const [topic, theme] of [
+    ["產品思維", "light"],
+    ["前端", "dark"],
+    ["雙週報", "blue"],
   ]) {
-    await page.locator("#editor-panel").getByRole("button", { name: label }).click();
-    await expect.poll(() => app.read(id).then((saved) => saved?.theme)).toBe(theme);
+    await page.getByRole("group", { name: "主題" }).getByRole("button", { name: topic }).click();
+    await expect(page.locator("[data-slide-id]").first().getByText(topic)).toBeVisible();
+    await expect.poll(() => app.read(id)).toMatchObject({ topic, theme });
   }
 
   await page.goto("/");
   await expect(page.locator("li", { hasText: id }).getByText(/^BLUE ·/)).toBeAttached();
-});
-
-test("在設定填的主題會出現在封面頁首，也存進檔案", async ({ page, app }) => {
-  const { id } = await app.seed();
-  await page.goto(`/post/${id}`);
-  await page.getByRole("button", { name: "設定" }).click();
-  await page.getByLabel("主題").fill("雙週報");
-
-  await expect(page.locator("[data-slide-id]").first().getByText("雙週報")).toBeVisible();
-  await expect.poll(() => app.read(id).then((saved) => saved?.topic)).toBe("雙週報");
 });
 
 test("在發布面板填的內容會存檔，清單標成已發布", async ({ page, app }) => {

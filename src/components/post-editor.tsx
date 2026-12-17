@@ -1,15 +1,12 @@
 "use client";
 
 import {
-  AppWindowIcon,
   ArrowLeftIcon,
   FileArchiveIcon,
   FileTextIcon,
   LayersIcon,
-  MoonIcon,
   SendIcon,
   SlidersHorizontalIcon,
-  SunIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,7 +20,7 @@ import { SlideFilmstrip } from "@/components/slide-filmstrip";
 import { SlideToolbar } from "@/components/slide-toolbar";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Field, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
@@ -32,17 +29,12 @@ import { downloadAllAsZip, downloadSlide, safeFileName } from "@/lib/export";
 import { cn } from "@/lib/utils";
 import { parseMarkdown, slideIndexAt } from "@/lib/markdown";
 import { useHydrated, usePost } from "@/lib/post-store";
+import { PALETTES } from "@/lib/theme";
 import { usePanelWidth } from "@/lib/use-panel-width";
-import { KIND_LABEL, type Slide, type ThemeName } from "@/lib/types";
+import { KIND_LABEL, type Slide, TOPIC_THEMES } from "@/lib/types";
 
 /** 跟 post-store 裡存檔用的同一個節奏，使用者已經習慣這個停頓感 */
 const APPLY_DELAY = 600;
-
-const THEMES: { value: ThemeName; label: string; icon: typeof MoonIcon }[] = [
-  { value: "dark", label: "深色", icon: MoonIcon },
-  { value: "light", label: "淺色", icon: SunIcon },
-  { value: "blue", label: "藍框", icon: AppWindowIcon },
-];
 
 /**
  * 左側 rail 的項目。十個競品全都有這條 rail，寬度 40–72px、點了才展開旁邊的面板；
@@ -317,40 +309,47 @@ export function PostEditor({ postId }: { postId: string }) {
               <>
                 <PanelLabel>貼文設定</PanelLabel>
 
-                <FieldGroup className="grid grid-cols-2 gap-3">
-                  <Field>
-                    <FieldLabel htmlFor="post-handle">帳號</FieldLabel>
-                    <Input
-                      id="post-handle"
-                      value={post.handle}
-                      onChange={(event) => update({ handle: event.target.value })}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="post-topic">主題</FieldLabel>
-                    <Input
-                      id="post-topic"
-                      placeholder="後端"
-                      value={post.topic}
-                      onChange={(event) => update({ topic: event.target.value })}
-                    />
-                  </Field>
-                </FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="post-handle">帳號</FieldLabel>
+                  <Input
+                    id="post-handle"
+                    value={post.handle}
+                    onChange={(event) => update({ handle: event.target.value })}
+                  />
+                </Field>
 
                 <Field>
-                  <FieldTitle>配色</FieldTitle>
+                  <FieldTitle>主題</FieldTitle>
                   <ToggleGroup
-                    value={[post.theme]}
-                    onValueChange={([next]) => next && update({ theme: next as ThemeName })}
+                    aria-label="主題"
+                    value={[post.topic]}
+                    onValueChange={([topic]) =>
+                      topic && update({ topic, theme: TOPIC_THEMES[topic] })
+                    }
                     variant="default"
-                    className="w-full *:flex-1"
+                    spacing={2}
+                    className="w-full flex-wrap bg-transparent p-0"
                   >
-                    {THEMES.map(({ value, label, icon: Icon }) => (
-                      <ToggleGroupItem key={value} value={value} aria-label={label}>
-                        <Icon data-icon="inline-start" />
-                        {label}
-                      </ToggleGroupItem>
-                    ))}
+                    {Object.entries(TOPIC_THEMES).map(([topic, theme]) => {
+                      // 選中時跟封面上的標籤同色，沒選時用圓點預告顏色。圓點選中也要留著，
+                      // 不然按鈕寬度會變，其他按鈕跟著跑位
+                      const { accent, accentInk } = PALETTES[theme];
+                      const selected = topic === post.topic;
+                      return (
+                        <ToggleGroupItem
+                          key={topic}
+                          value={topic}
+                          className="rounded-full bg-muted px-3.5 shadow-none"
+                          style={selected ? { background: accent, color: accentInk } : undefined}
+                        >
+                          <span
+                            className="size-2 rounded-full"
+                            style={{ background: selected ? accentInk : accent }}
+                          />
+                          {topic}
+                        </ToggleGroupItem>
+                      );
+                    })}
                   </ToggleGroup>
                 </Field>
               </>

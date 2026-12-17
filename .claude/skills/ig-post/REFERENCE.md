@@ -57,7 +57,7 @@
 
 ## 配色
 
-`PALETTES` 有三套，在側欄「設定」切換：
+`PALETTES` 有三套，跟著主題走（`types.ts` 的 `TOPIC_THEMES`），在側欄「設定」選主題就會套用：
 
 - `dark`（深色）：炭黑底 `#111215` 加細方格、文字 `#f4f4f6`、accent `#fb923c`
 - `light`（淺色）：暖紙底 `#faf8f5 → #f3efe8` 加細點、文字 `#1c1917`、accent `#b43b0b`
