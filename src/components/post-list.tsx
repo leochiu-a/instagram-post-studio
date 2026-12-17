@@ -175,7 +175,7 @@ export function PostList() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-gradient-to-t from-black/80 to-transparent px-2 pt-8 pb-2 transition-opacity duration-150 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
                   <p className="truncate text-xs font-medium text-white">{post.title}</p>
                   <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
-                    {post.theme === "dark" ? "DARK" : "LIGHT"} · {post.handle}
+                    {post.theme.toUpperCase()} · {post.handle}
                   </p>
                   {meta.published && (
                     <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">

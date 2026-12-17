@@ -153,6 +153,7 @@ function PreviewView({ reel, initialTheme }: { reel: ReelDefinition; initialThem
         >
           <ToggleGroupItem value="dark">深色</ToggleGroupItem>
           <ToggleGroupItem value="light">淺色</ToggleGroupItem>
+          <ToggleGroupItem value="blue">藍框</ToggleGroupItem>
         </ToggleGroup>
       </header>
 

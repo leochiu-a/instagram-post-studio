@@ -37,6 +37,25 @@ test("在 studio 改完存檔，caption、留言與 IG 連結都還在", async (
   expect(meta).toMatchObject({ caption: CAPTION, comment: COMMENT, aiGenerated: true, instagram });
 });
 
+test("每一種配色都存得進檔案，清單也標出來", async ({ page, app }) => {
+  const { id } = await app.seed();
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "設定" }).click();
+
+  for (const [label, theme] of [
+    ["藍框", "blue"],
+    ["淺色", "light"],
+    ["深色", "dark"],
+    ["藍框", "blue"],
+  ]) {
+    await page.locator("#editor-panel").getByRole("button", { name: label }).click();
+    await expect.poll(() => app.read(id).then((saved) => saved?.theme)).toBe(theme);
+  }
+
+  await page.goto("/");
+  await expect(page.locator("li", { hasText: id }).getByText(/^BLUE ·/)).toBeAttached();
+});
+
 test("在發布面板填的內容會存檔，清單標成已發布", async ({ page, app }) => {
   const { id, title } = await app.seed();
   const instagram = "https://www.instagram.com/p/abc/";

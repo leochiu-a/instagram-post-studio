@@ -1,6 +1,6 @@
 import { type createPostFiles, StoreError } from "./post-files";
 import { type Publication, PUBLICATION_FIELDS } from "./publication";
-import type { Post, Slide, ThemeName } from "./types";
+import { type Post, type Slide, THEME_NAMES } from "./types";
 
 /**
  * Route handler 的實作。store 是參數而不是 import 進來的單例，
@@ -29,8 +29,6 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
   return body as Record<string, unknown>;
 }
 
-const THEMES: readonly ThemeName[] = ["dark", "light"];
-
 /**
  * 進來的 body 當成外部輸入檢查一遍。序列化只讀得到這幾個欄位
  * （加上頁面裡的那張 CTA），所以檢查的範圍就是它們。
@@ -44,7 +42,7 @@ function asPost(value: unknown): Post {
     typeof post.handle !== "string" ||
     typeof post.timestamp !== "string" ||
     typeof post.draft !== "string" ||
-    !THEMES.includes(post.theme) ||
+    !THEME_NAMES.includes(post.theme) ||
     !Array.isArray(post.slides as Slide[])
   ) {
     badRequest("body 不是一篇貼文");
