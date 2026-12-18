@@ -4,40 +4,149 @@
     <meta charset="utf-8" />
     <link rel="stylesheet" href="_kit.css" />
     <style>
-      .who {
-        font-size: 64px;
-        font-weight: 700;
-        width: 120px;
-        flex: 0 0 auto;
+      /* 程式碼圖：放大到 60px，貼文上約 30px */
+      .frame.pad {
+        padding: 36px;
       }
-      .tl {
+      .code.big {
+        height: 100%;
+        font-size: 60px;
+      }
+      .grid {
         position: absolute;
         left: 60px;
-        display: flex;
+        right: 60px;
+        top: 150px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 300px;
+        column-gap: 40px;
+        row-gap: 26px;
         align-items: center;
+      }
+      .h {
+        font-size: 60px;
+        font-weight: 700;
+        color: var(--muted);
+        text-align: center;
+      }
+      .step {
+        font-size: 58px;
+        font-weight: 700;
+        text-align: center;
+        border: 7px solid var(--ink);
+        border-radius: 28px;
+        padding: 16px 0;
+        background: var(--paper);
+      }
+      .step.ok {
+        border-color: var(--or);
+        background: var(--or);
+        color: #fff;
+      }
+      .stock {
+        font-family: "SF Mono", Menlo, monospace;
+        font-size: 72px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .empty {
+        height: 100px;
+      }
+      .result {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        bottom: 56px;
+        border-top: 5px solid var(--line);
+        padding-top: 30px;
+        font-size: 64px;
+        font-weight: 700;
+        color: var(--or);
+        text-align: right;
       }
     </style>
   </head>
   <body>
-    <!-- 01：兩個請求交錯，都讀到 1、都寫回 0 -->
-    <div class="fig" id="race-timeline" style="height: 600px">
-      <div class="lbl">兩個請求同時扣</div>
+    <!-- 01：兩個人同時買最後 1 個，時間由上往下 -->
+    <div class="fig" id="race-timeline" style="height: 1060px">
+      <div class="lbl">兩個人同時買最後 1 個</div>
       <div class="frame"></div>
-      <div class="tl" style="top: 180px">
-        <span class="who">A</span>
-        <span class="pill sm">read 1</span>
-        <span class="arrow" style="width: 380px; margin: 0 24px"></span>
-        <span class="pill sm">write 0</span>
+      <div class="grid">
+        <div class="h">小明</div>
+        <div class="h">小華</div>
+        <div class="h">庫存</div>
+
+        <div class="step">查庫存：剩 1</div>
+        <div class="empty"></div>
+        <div class="stock">1</div>
+
+        <div class="empty"></div>
+        <div class="step">查庫存：剩 1</div>
+        <div class="stock">1</div>
+
+        <div class="step ok">寫回 0，成功</div>
+        <div class="empty"></div>
+        <div class="stock">0</div>
+
+        <div class="empty"></div>
+        <div class="step ok">寫回 0，成功</div>
+        <div class="stock">0</div>
       </div>
-      <div class="tl" style="top: 340px">
-        <span class="who">B</span>
-        <span style="width: 250px"></span>
-        <span class="pill sm">read 1</span>
-        <span class="arrow" style="width: 380px; margin: 0 24px"></span>
-        <span class="pill sm fill">write 0</span>
+      <div class="result">庫存是 0，訂單卻有 2 張</div>
+    </div>
+    <!-- 02：包進 transaction，一般 SELECT 還是不鎖 -->
+    <div class="fig" id="tx-not-enough" style="height: 800px">
+      <div class="lbl">兩邊都跑這段</div>
+      <div class="frame pad">
+        <div class="code big">
+          <div>BEGIN;</div>
+          <div>SELECT stock FROM events WHERE id = 1;</div>
+          <div class="c">-- 兩邊都讀到 1，程式算出 1 - 1 = 0</div>
+          <div>UPDATE events SET stock = <span class="s">0</span> WHERE id = 1;</div>
+          <div>COMMIT;</div>
+          <div class="c">-- 兩邊都 commit 成功</div>
+        </div>
       </div>
-      <div class="note" style="position: absolute; right: 70px; top: 470px; color: var(--or)">
-        庫存 0，賣出 2 張
+    </div>
+    <!-- 03：SELECT ... FOR UPDATE -->
+    <div class="fig" id="for-update" style="height: 790px">
+      <div class="lbl">FOR UPDATE</div>
+      <div class="frame pad">
+        <div class="code big">
+          <div>BEGIN;</div>
+          <div>SELECT stock FROM events</div>
+          <div>&nbsp;&nbsp;WHERE id = 1 <span class="s">FOR UPDATE</span>;</div>
+          <div class="c">-- 另一邊跑到這行會停下來等</div>
+          <div>UPDATE events SET stock = 0 WHERE id = 1;</div>
+          <div>COMMIT;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04：條件式 UPDATE，看影響幾列 -->
+    <div class="fig" id="conditional-update" style="height: 610px">
+      <div class="lbl">條件式 UPDATE</div>
+      <div class="frame pad">
+        <div class="code big">
+          <div>UPDATE events SET stock = stock - 1</div>
+          <div>&nbsp;&nbsp;WHERE id = 1 <span class="s">AND stock &gt; 0</span>;</div>
+          <div class="c">-- 影響 1 列：扣到了</div>
+          <div class="c">-- 影響 0 列：賣完了</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05：樂觀鎖，version 對不上就重試 -->
+    <div class="fig" id="optimistic-lock" style="height: 700px">
+      <div class="lbl">樂觀鎖</div>
+      <div class="frame pad">
+        <div class="code big">
+          <div>SELECT stock, version FROM events</div>
+          <div>&nbsp;&nbsp;WHERE id = 1;  <span class="c">-- 讀到 1、version 7</span></div>
+          <div>UPDATE events SET stock = 0, version = 8</div>
+          <div>&nbsp;&nbsp;WHERE id = 1 <span class="s">AND version = 7</span>;</div>
+          <div class="c">-- 影響 0 列：有人先改了，重讀再試</div>
+        </div>
       </div>
     </div>
   </body>
