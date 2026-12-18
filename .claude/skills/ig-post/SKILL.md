@@ -23,7 +23,7 @@ Markdown 表達不了的欄位，正文就是草稿。**檔案就是真相** —
 title: "Chrome Built-in AI 與 WebMCP" # 清單上的名字，不是封面大標
 handle: "@leo.web.dev"
 topic: "AI 開發" # 頁首右邊的標籤，只能是：前端 / 後端 / AI 開發 / 雙週報 / 產品思維
-theme: "blue" # 配色跟著 topic：前端、後端 dark；AI 開發、雙週報 blue；產品思維 light
+theme: "blue" # 配色跟著 topic：前端、後端 dark；AI 開發、雙週報 light；產品思維 blue
 created: "2026-08-30T15:08:50.000Z" # 清單排序用，建立後不再動它
 cta:
   subhead: "分享給你的朋友吧！"

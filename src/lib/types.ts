@@ -5,9 +5,9 @@ export type ThemeName = (typeof THEME_NAMES)[number];
 export const TOPIC_THEMES: Record<string, ThemeName> = {
   前端: "dark",
   後端: "dark",
-  "AI 開發": "blue",
-  雙週報: "blue",
-  產品思維: "light",
+  "AI 開發": "light",
+  雙週報: "light",
+  產品思維: "blue",
 };
 
 export type Slide =

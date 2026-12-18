@@ -43,9 +43,10 @@ test("選主題會更新封面標籤、套用固定配色，並存進檔案", as
   await page.getByRole("button", { name: "設定" }).click();
 
   for (const [topic, theme] of [
-    ["產品思維", "light"],
+    ["AI 開發", "light"],
     ["前端", "dark"],
-    ["雙週報", "blue"],
+    ["雙週報", "light"],
+    ["產品思維", "blue"],
   ]) {
     await page.getByRole("group", { name: "主題" }).getByRole("button", { name: topic }).click();
     await expect(page.locator("[data-slide-id]").first().getByText(topic)).toBeVisible();
