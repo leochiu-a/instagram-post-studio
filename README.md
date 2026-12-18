@@ -121,7 +121,12 @@ frontmatter 欄位——版位跟著圖走，手動改 md 的人也看得懂。�
 ```bash
 pnpm publish-ig <slug> --dry-run   # 只輸出 JPEG 到 renders/instagram/<slug>/，印出 caption 與留言
 pnpm publish-ig <slug>             # 看過預覽、輸入 y 之後才會上傳並公開發布
+pnpm publish-ig <slug> --at 18:00  # 現在看預覽、輸入 y，等到 18:00 才上傳發布（也可寫 "2026-12-19 18:00"）
 ```
+
+定時發布靠這個指令一直開著等：終端機別關、別蓋上筆電（等待時會擋住閒置休眠，蓋上螢幕還是會睡）。
+時間到才開始上傳，實際上線大約晚 1～2 分鐘。等待中按 Ctrl+C 取消；等待期間改了 caption、留言或 AI 標示，
+或貼文已經用別的方式發過，時間到就不會發。
 
 要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
 [`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`（也可以在編輯器的「發布」面板改），`comment` 會在發布後

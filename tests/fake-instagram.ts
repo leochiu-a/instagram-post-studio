@@ -11,6 +11,8 @@ export interface Call {
   path: string;
   auth: string;
   body: Record<string, unknown>;
+  /** 收到請求的時間（ms） */
+  receivedAt: number;
 }
 
 async function readBody(request: IncomingMessage): Promise<Buffer> {
@@ -40,7 +42,13 @@ export async function startFakeInstagram() {
       const isJson = raw.length > 0 && request.headers["content-type"]?.includes("json");
       const method = request.method!;
       const body = isJson ? (JSON.parse(raw.toString()) as Record<string, unknown>) : {};
-      calls.push({ method, path, auth: request.headers.authorization ?? "", body });
+      calls.push({
+        method,
+        path,
+        auth: request.headers.authorization ?? "",
+        body,
+        receivedAt: Date.now(),
+      });
 
       const reply = (status: number, content: unknown) => {
         response.writeHead(status, { "content-type": "application/json" });

@@ -41,3 +41,21 @@ test("指令加 --dry-run：輸出每頁的 JPEG 與預覽，檔案不變", asyn
     await rm(outDir, { recursive: true, force: true });
   }
 });
+
+for (const { args, message } of [
+  { args: ["--at", "18:00", "--dry-run"], message: "--at 不能跟 --dry-run 一起用" },
+  { args: ["--at", "2020-01-01 18:00"], message: "--at 2020-01-01 18:00 已經過了" },
+  { args: ["--at", "6pm"], message: "--at 要寫成 18:00" },
+  { args: ["--at"], message: "--at 要寫成 18:00" },
+]) {
+  test(`指令加 ${args.join(" ")}：直接報錯，不輸出圖片`, async ({ app }) => {
+    const { id } = await app.seed();
+    const outDir = join(process.cwd(), "renders/instagram", id);
+    const failed = await run("pnpm", ["-s", "publish-ig", id, ...args]).then(
+      () => null,
+      (error: { stderr: string }) => error.stderr,
+    );
+    expect(failed).toContain(`✗ ${message}`);
+    await expect(readdir(outDir)).rejects.toThrow();
+  });
+}

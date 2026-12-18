@@ -1,4 +1,5 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { expect, test as base } from "./posts";
 import { startFakeInstagram } from "./fake-instagram";
 import { publishPost, type PublishOptions } from "../src/lib/instagram/publish";
@@ -60,6 +61,7 @@ const test = base.extend<{
   },
 });
 
+const postPath = (slug: string) => join(process.cwd(), "content/posts", `${slug}.md`);
 const metaOf = async (slug: string) => (await files.read(slug)).meta;
 
 test("照順序建立輪播、發布、補留言，最後清掉暫存圖", async ({ ig, slug, publish }) => {
@@ -321,4 +323,79 @@ test("圖片處理失敗就不發布，暫存圖照樣清掉", async ({ ig, publ
   expect(error).toContain("ERROR");
   expect(ig.posts("/media_publish")).toEqual([]);
   expect(ig.stored.size).toBe(0);
+});
+
+/** 例如 2026-12-18 18:05 */
+const shown = (at: Date) =>
+  `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")} ` +
+  `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+
+test("指定時間：先確認、印出時間，等到時間才上傳與發布", async ({ ig, slug, publish }) => {
+  const at = new Date(Date.now() + 800);
+  const lines: string[] = [];
+  let waitingWhenAsked = true;
+  const { error } = await publish({
+    at,
+    log: (line) => lines.push(line),
+    confirm: async () => {
+      waitingWhenAsked = lines.some((line) => line.includes("將在"));
+      return true;
+    },
+  });
+  expect(error).toBe("");
+  expect(waitingWhenAsked).toBe(false);
+  expect(lines.join("\n")).toContain(`將在 ${shown(at)} 發布`);
+  const firstUpload = ig.calls.find((call) => call.method === "PUT");
+  expect(firstUpload!.receivedAt).toBeGreaterThanOrEqual(at.getTime());
+  expect((await metaOf(slug)).instagram).toBe("https://www.instagram.com/p/fake/");
+});
+
+test("輸入 y 的時候已經超過指定時間：不發布", async ({ ig, publish }) => {
+  const at = new Date(Date.now() + 100);
+  const { error } = await publish({
+    at,
+    confirm: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return true;
+    },
+  });
+  expect(error).toContain("已經超過指定的時間");
+  expect(ig.calls.filter((call) => call.method !== "GET")).toEqual([]);
+});
+
+/** 跑起來後等到它印出「將在…發布」，也就是已經在等了 */
+function startWaiting(publish: Publish, options: Partial<PublishOptions>) {
+  const lines: string[] = [];
+  const running = publish({ ...options, log: (line) => lines.push(line) });
+  return { running, waiting: () => expect.poll(() => lines.join("\n")).toContain("將在") };
+}
+
+test("等待中按 Ctrl+C：取消，什麼都沒上傳，檔案不變", async ({ ig, slug, publish }) => {
+  const before = await readFile(postPath(slug), "utf8");
+  const interrupt = new AbortController();
+  const { running, waiting } = startWaiting(publish, {
+    at: new Date(Date.now() + 60_000),
+    signal: interrupt.signal,
+  });
+  await waiting();
+  interrupt.abort(new Error("已中斷"));
+  expect((await running).error).toContain("已中斷");
+  expect(ig.calls.filter((call) => call.method !== "GET")).toEqual([]);
+  expect(await readFile(postPath(slug), "utf8")).toBe(before);
+});
+
+test("等待期間已經用別的方式發過，時間到就停下不重發", async ({ ig, slug, publish }) => {
+  const { running, waiting } = startWaiting(publish, { at: new Date(Date.now() + 1_000) });
+  await waiting();
+  await files.updateMeta(slug, { instagram: "https://www.instagram.com/p/other/" });
+  expect((await running).error).toContain("已經發布過");
+  expect(ig.calls.filter((call) => call.method !== "GET")).toEqual([]);
+});
+
+test("等待期間改了 caption：不用沒看過的內容發布", async ({ ig, slug, publish }) => {
+  const { running, waiting } = startWaiting(publish, { at: new Date(Date.now() + 1_000) });
+  await waiting();
+  await files.updateMeta(slug, { caption: "偷偷改掉的 caption" });
+  expect((await running).error).toContain("改過");
+  expect(ig.calls.filter((call) => call.method !== "GET")).toEqual([]);
 });

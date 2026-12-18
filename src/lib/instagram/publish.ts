@@ -4,6 +4,7 @@ import { MAX_CAPTION, publishState } from "../publication";
 import { readEnv } from "./env";
 import { createInstagram, InstagramError } from "./graph";
 import { createTempImages } from "./r2";
+import { formatAt, waitUntil } from "../schedule";
 
 export interface PublishOptions {
   slug: string;
@@ -19,6 +20,8 @@ export interface PublishOptions {
   signal: AbortSignal;
   apiUrl: string;
   pollMs: number;
+  /** 確認後等到這個時間才上傳與發布；沒給就馬上發 */
+  at?: Date;
 }
 
 const MAX_HASHTAGS = 30;
@@ -51,6 +54,9 @@ function checkMeta(meta: PostFileMeta) {
   }
 }
 
+/** 等待前後要一樣的欄位：預覽給使用者看過的內容 */
+const previewed = (m: PostFileMeta) => [m.caption, m.comment, m.aiGenerated].join("\0");
+
 function checkImages(images: Buffer[]) {
   if (images.length < 2 || images.length > 20) {
     throw new Error(`輪播要 2～20 張圖，這篇有 ${images.length} 張`);
@@ -77,6 +83,19 @@ export async function publishPost(options: PublishOptions): Promise<void> {
   if (!(await options.confirm(`@${account.username}`))) {
     log("取消，什麼都沒有上傳");
     return;
+  }
+  if (options.at) {
+    if (options.at.getTime() <= Date.now()) throw new Error("確認時已經超過指定的時間，沒有發布");
+    log(`將在 ${formatAt(options.at)} 發布，終端機開著別關，Ctrl+C 取消`);
+    await waitUntil(options.at, signal);
+    // 等的這段時間可能已經用別的方式發過，或改了內容：只發使用者看過的那一版
+    const latest = (await files.read(slug)).meta;
+    checkMeta(latest);
+    if (previewed(latest) !== previewed(meta)) {
+      throw new Error(
+        "等待期間 caption、留言或 AI 標示改過了，沒有發布。重跑一次，看過新的預覽再確認",
+      );
+    }
   }
 
   const temp = createTempImages(env);
