@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .who {
+        font-size: 64px;
+        font-weight: 700;
+        width: 120px;
+        flex: 0 0 auto;
+      }
+      .tl {
+        position: absolute;
+        left: 60px;
+        display: flex;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 01：兩個請求交錯，都讀到 1、都寫回 0 -->
+    <div class="fig" id="race-timeline" style="height: 600px">
+      <div class="lbl">兩個請求同時扣</div>
+      <div class="frame"></div>
+      <div class="tl" style="top: 180px">
+        <span class="who">A</span>
+        <span class="pill sm">read 1</span>
+        <span class="arrow" style="width: 380px; margin: 0 24px"></span>
+        <span class="pill sm">write 0</span>
+      </div>
+      <div class="tl" style="top: 340px">
+        <span class="who">B</span>
+        <span style="width: 250px"></span>
+        <span class="pill sm">read 1</span>
+        <span class="arrow" style="width: 380px; margin: 0 24px"></span>
+        <span class="pill sm fill">write 0</span>
+      </div>
+      <div class="note" style="position: absolute; right: 70px; top: 470px; color: var(--or)">
+        庫存 0，賣出 2 張
+      </div>
+    </div>
+  </body>
+</html>
