@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      /* 這篇才用到的元件 */
+      .roles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(2, 1fr);
+        gap: 24px;
+        padding: 30px;
+        height: 100%;
+      }
+      .role {
+        border: 7px solid var(--ink);
+        border-radius: 28px;
+        padding: 22px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+      }
+      .role b {
+        font-size: 72px;
+        line-height: 1.2;
+      }
+      .role span {
+        font-size: 56px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .role .ex {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 04：不直接賺錢的功能，各自在做什麼 -->
+    <div class="fig" id="feature-roles" style="height: 900px">
+      <div class="lbl">功能的六種角色</div>
+      <div class="frame">
+        <div class="roles">
+          <div class="role"><b>獲客</b><span>帶來新客</span><span class="ex">推薦好友、SEO 頁</span></div>
+          <div class="role"><b>啟用</b><span>順利完成第一次</span><span class="ex">新手引導、訪客結帳</span></div>
+          <div class="role"><b>留存</b><span>讓客人回來</span><span class="ex">收藏、會員點數</span></div>
+          <div class="role"><b>信任</b><span>有便宜的也選你</span><span class="ex">免費取消、評論</span></div>
+          <div class="role"><b>基本配備</b><span>沒有就會流失</span><span class="ex">Apple Pay、多語系</span></div>
+          <div class="role"><b>平台</b><span>之後做得更快</span><span class="ex">設計系統、埋點</span></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
