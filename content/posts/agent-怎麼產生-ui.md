@@ -79,7 +79,7 @@ Google 的 A2UI 走**宣告型**，agent 回傳 JSON 描述畫面，前端再用
 
 ![](/post-images/agent-怎麼產生-ui/json-render.webp)
 
-json-render 是 Vercel Labs 2026 年 1 月開源的框架，也屬於回 JSON 的宣告型。
+json-render 是 Vercel Labs 2026 年 1 月開源的框架，也屬於回 JSON 的**宣告型**。
 
 前端先用 Zod 定義元件目錄，agent 產生的 JSON 只能用目錄裡的元件，模型使用 streaming 即時渲染出畫面。
 
