@@ -47,6 +47,24 @@ cta:
 只有使用者自己能按。圖裡有 AI 生成的就加 `aiGenerated: true`，發布時會向 Instagram
 標示。`instagram` 與 `published` 是發布後自動寫的（手動發的由使用者在 studio 填），不要自己加。
 
+### 已發布的貼文改 caption
+
+`publish-ig` 不能改已發布的貼文（連 `--dry-run` 都會因為有 `instagram` 欄位而拒絕），
+改 frontmatter 的 `caption` 也不會同步到 IG。使用者要改線上的 caption 時：
+
+1. 先改檔案裡的 `caption` 並 commit，檔案跟線上要一致。
+2. 用 Claude in Chrome 開 `instagram` 欄位那個網址。先確認登入的是貼文的帳號：
+   側欄「個人檔案」連結要是 `leo.web.dev`；貼文旁邊出現「追蹤」、「更多選項」裡
+   沒有「編輯」，就是登錯帳號 —— 請使用者在同一個 Chrome 切帳號，不要自己切。
+3. 「更多選項」（貼文右上的 `⋯`）→「編輯」，打開「編輯資料」對話框。
+4. 用 `find` 找「新增說明文字……」那個 textbox 點下去，`cmd+a` → `Delete` 清空，
+   一段一段 `type`，段落之間按 `shift+Enter shift+Enter` 空一行。
+5. **不要按 `Escape`。** 打完 hashtag 會跳出建議清單，按 Escape 會連編輯對話框一起關掉，
+   剛打的字全部丟掉。建議清單不用理它。
+6. 存檔前用 `javascript_tool` 讀 `[aria-label="新增說明文字……"]` 的 `innerText`，
+   跟檔案的 caption 逐字對過，再按右上角「完成」。
+7. 重新載入貼文頁，`get_page_text` 確認出現「已編輯」、內文是新版，關掉自己開的分頁。
+
 檔名由 `title` 轉出來（`slugify`）：轉小寫、空白與底線變 `-`、中文原樣保留、
 其餘符號刪掉，所以 `harness 驗證用` → `harness-驗證用.md`，網址是
 `/post/harness-驗證用`（含中文，丟給瀏覽器工具時它會自己 encode）。圖片複製一份到
