@@ -10,7 +10,7 @@ description: 產出 IG Post Studio 吃得下、而且不會溢出被裁字的貼
 所以寫貼文等於在編**行數預算**，而預算有沒有守住只能在 studio 裡量出來。
 
 要寫什麼（骨架、封面 hook、留缺口、配圖建議、caption）看
-[`COPY.md`](COPY.md)。這份只管怎麼把它裝進版型。
+[`COPY.md`](COPY.md)，封面插圖怎麼生看 [`COVER.md`](COVER.md)。這份只管怎麼把它裝進版型。
 
 ## 交付物是一個檔案
 

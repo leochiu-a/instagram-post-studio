@@ -283,6 +283,8 @@ CORS）。
 加了反而跟同一欄的其他封面不一樣。IG 一排三格，每種配色各排成一直欄，同一欄要長得一樣。
 生圖 prompt 在深色主題補上 `thick white die-cut sticker outline`。已經發布的不回頭改。
 
+封面怎麼生、怎麼對畫風、怎麼去背帶回專案，照 [`COVER.md`](COVER.md)。
+
 封面生圖先用 agy；額度用完（回 429）就改用使用者 Chrome 裡的 Gemini 網頁版，
 下載前要先問過使用者。拿到圖以後：imagemagick 從四角 floodfill 去白底 → trim →
 `cwebp -q 90 -alpha_q 100` 存成 `public/post-images/<slug>/cover.webp`，
