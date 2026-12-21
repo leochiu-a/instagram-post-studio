@@ -103,12 +103,10 @@ A2UI 是一個**協定**，規定 agent 回的 JSON 長什麼樣子。別家做�
 
 LangChain 說這種做法最難保證一致跟安全，所以必須隔離。
 
-## 也許不用選邊
+## 三種可以混著用
 
-A2UI 的 roadmap 就寫了 A2UI inside MCP Apps, and MCP Apps inside A2UI surfaces。
+LangChain 的文件說，整個產品只選一種做法，是最常見的錯誤。
 
-LangChain 在文件裡寫：
+他們建議看畫面的用途分開用：訂單確認這種流量大、要長得一模一樣的畫面用**控制型**，次要功能跟內部工具用**宣告型**，第三方的功能用**開放型**嵌進來。同一段對話裡，三種都可能出現。
 
-Choosing a single approach for an entire product is the most common mistake.
-
-他們建議高流量、品牌關鍵的核心用**控制型**，長尾次要功能用**宣告型**，第三方功能用**開放型**嵌入。三種做法底下都共用 AG-UI 這層雙向傳輸層，整理的資料放在留言區。
+A2UI 的 roadmap 也寫了，要讓 A2UI 能跑在 MCP Apps 裡，MCP Apps 也能放進 A2UI 的畫面。
