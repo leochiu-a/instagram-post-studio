@@ -1,0 +1,202 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      /* 沒有標題的圖：框從最上面開始 */
+      .fig.bare .frame {
+        top: 12px;
+      }
+      .frame.pad {
+        padding: 36px;
+      }
+      .code.big {
+        height: 100%;
+        font-size: 54px;
+      }
+      /* 表格：欄名、列名用灰字，格子置中 */
+      .table {
+        height: 100%;
+        padding: 20px 50px;
+        display: grid;
+        align-items: center;
+        text-align: center;
+        font-size: 60px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .table .h {
+        color: var(--muted);
+      }
+      .table .l {
+        color: var(--muted);
+        text-align: left;
+      }
+      .table .hit {
+        color: var(--or);
+      }
+      .table hr {
+        grid-column: 1 / -1;
+        border: 0;
+        border-top: 5px solid var(--line);
+        width: 100%;
+      }
+      .quad {
+        grid-template-columns: 330px 1fr 1fr;
+        grid-template-rows: 100px 1fr 1fr;
+        gap: 24px 36px;
+        padding: 24px 50px 44px;
+      }
+      .cell {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .cell small {
+        font-size: 56px;
+        font-weight: 500;
+      }
+      .cell.or {
+        border-color: var(--or);
+      }
+      .cell.or b {
+        color: var(--or);
+      }
+      .cell.none {
+        border: 6px dashed var(--muted);
+        color: var(--muted);
+      }
+      /* 上下兩排對照：畫面 → 結果 */
+      .cmp {
+        height: 100%;
+        padding: 0 60px;
+        display: grid;
+        grid-template-columns: 280px 940px 230px 1fr;
+        align-content: space-evenly;
+        align-items: center;
+      }
+      .cmp .arrow {
+        width: 110px;
+        margin: 0 50px;
+      }
+      .dlg {
+        position: relative;
+        height: 260px;
+        padding: 20px 36px;
+        font-size: 56px;
+        font-weight: 600;
+      }
+      .toast {
+        position: absolute;
+        right: 36px;
+        bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 12px 28px;
+        border: 6px solid var(--ink);
+        border-radius: 20px;
+        background: var(--paper);
+        font-size: 56px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .toast b {
+        color: var(--or);
+      }
+      .outside .dlg {
+        width: 720px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 02：要不要回應 × 擋不擋頁面 -->
+    <div class="fig bare" id="respond-or-not" style="height: 760px">
+      <div class="frame">
+        <div class="table quad">
+          <div></div>
+          <div class="h">擋住頁面</div>
+          <div class="h">不擋頁面</div>
+          <div class="l">要回應</div>
+          <div class="box cell"><b>Modal dialog</b><small>刪除確認、登入</small></div>
+          <div class="box cell"><b>非 modal dialog</b><small>Gmail 寫信視窗</small></div>
+          <div class="l">不用回應</div>
+          <div class="box cell none"><b>很少用</b><small>loading 遮罩</small></div>
+          <div class="box cell or"><b>Popover</b><small>選單、月曆、toast</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03：瀏覽器內建的行為 -->
+    <div class="fig bare" id="built-in" style="height: 860px">
+      <div class="frame">
+        <div class="table" style="grid-template-columns: 420px 1fr 1fr">
+          <div></div>
+          <div class="mono">showModal()</div>
+          <div class="mono">popover</div>
+          <hr />
+          <div class="l">擋住頁面</div>
+          <div class="hit">會</div>
+          <div>不會</div>
+          <div class="l">打開後焦點</div>
+          <div class="hit">移進去</div>
+          <div>留在原本的地方</div>
+          <div class="l">按 Esc</div>
+          <div>關閉</div>
+          <div>關閉</div>
+          <div class="l">點外面</div>
+          <div>不會關</div>
+          <div class="hit">關閉</div>
+          <div class="l">內建 role</div>
+          <div class="hit mono">dialog</div>
+          <div>要自己補</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04：Invoker Commands -->
+    <div class="fig bare" id="invoker-commands" style="height: 800px">
+      <div class="frame pad">
+        <div class="code big">
+          <div>&lt;button <span class="s">commandfor="confirm"</span></div>
+          <div>&nbsp;&nbsp;<span class="s">command="show-modal"</span>&gt;刪除&lt;/button&gt;</div>
+          <div>&nbsp;</div>
+          <div>&lt;dialog id="confirm"&gt;</div>
+          <div>&nbsp;&nbsp;&lt;p&gt;確定要刪除嗎？&lt;/p&gt;</div>
+          <div>&nbsp;&nbsp;&lt;button <span class="s">commandfor="confirm"</span></div>
+          <div>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">command="close"</span>&gt;取消&lt;/button&gt;
+          </div>
+          <div>&lt;/dialog&gt;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06：toast 放在 dialog 外面與裡面 -->
+    <div class="fig bare" id="toast-inert" style="height: 720px">
+      <div class="frame">
+        <div class="cmp">
+          <div class="note">放外面</div>
+          <div class="outside" style="position: relative">
+            <div class="box dlg mono">&lt;dialog&gt;</div>
+            <div class="toast" style="right: 0">已刪除 <b>復原</b></div>
+          </div>
+          <div class="arrow"></div>
+          <div class="note">按不到</div>
+
+          <div class="note">放裡面</div>
+          <div class="box dlg">
+            <span class="mono">&lt;dialog&gt;</span>
+            <div class="toast">已刪除 <b>復原</b></div>
+          </div>
+          <div class="arrow"></div>
+          <div class="note" style="color: var(--or)">按得到</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
