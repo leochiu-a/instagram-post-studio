@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .fig.bare .frame {
+        top: 8px;
+        padding: 36px;
+      }
+      .code.big {
+        height: 100%;
+        font-size: 60px;
+      }
+      .rows {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        padding: 0 20px;
+      }
+      .rows .row {
+        gap: 28px;
+      }
+      .rows .note {
+        width: 230px;
+        flex: 0 0 auto;
+      }
+      .rows hr {
+        border: 0;
+        border-top: 5px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 03：會分享 vs 不分享 -->
+    <div class="fig bare" id="shared-or-not" style="height: 440px">
+      <div class="frame">
+        <div class="rows">
+          <div class="row">
+            <span class="note">會分享</span>
+            <span class="pill sm zh fill">網址</span>
+            <span class="pill sm zh fill">能不能開</span>
+            <span class="pill sm zh fill">有沒有改過</span>
+            <span class="pill sm zh fill">流量和國家</span>
+          </div>
+          <hr />
+          <div class="row">
+            <span class="note">不分享</span>
+            <span class="pill sm zh">頁面內容</span>
+            <span class="pill sm zh">訪客的 IP</span>
+            <span class="pill sm zh">cookie</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05：萬用字元擋不住 verifier，要指名 -->
+    <div class="fig bare" id="robots-txt" style="height: 780px">
+      <div class="frame">
+        <div class="code big">
+          <div class="c"># Cloudflare-Verifier 不會理會</div>
+          <div>User-agent: *</div>
+          <div>Disallow: /preview/</div>
+          <div>&nbsp;</div>
+          <div class="c"># 要指名才擋得住</div>
+          <div>User-agent: <span class="s">Cloudflare-Verifier</span></div>
+          <div>Disallow: /preview/</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
