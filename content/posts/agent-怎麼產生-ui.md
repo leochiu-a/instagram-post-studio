@@ -33,7 +33,7 @@ cta:
   image: ""
 ---
 
-# AI 產生 UI 的標準正在大亂鬥
+# AI 產生 UI 的標準正在大⁠亂⁠鬥
 
 ![](/post-images/agent-怎麼產生-ui/cover.webp)
 
@@ -69,7 +69,7 @@ LangChain 說這種做法最好預測，適合機票、訂單確認這種一定�
 
 ![](/post-images/agent-怎麼產生-ui/a2ui-json.webp)
 
-Google 的 A2UI 走**宣告型**，agent 回傳 JSON 描述畫面，前端再用自己的元件渲染，但只能挑前端註冊在目錄裡的元件，像是 `Card`、`Button`、`TextField`。
+Google 的 A2UI 走**宣告型**，agent 回傳 JSON 描述畫面，前端再用自己的元件渲染，但只能挑目錄裡註冊過的元件，像是 `Card`、`Button`、`TextField`。
 
 他們擔心執行 LLM 產生的程式碼風險高，才把 A2UI 設計成只傳純資料，沒有可執行程式碼。
 
@@ -99,7 +99,7 @@ A2UI 是一個**協定**，規定 agent 回的 JSON 長什麼樣子。別家做�
 
 最右邊的**開放型**是 MCP Apps，由 MCP server 給 `ui://` 的 HTML，放進 sandbox iframe 裡跑。
 
-提案作者是 OpenAI 跟 Anthropic 的 MCP 核心維護者加上 MCP-UI 作者。CopilotKit 用 Excalidraw 舉例，在對話裡描述一張圖，回來的就是可以直接編輯的 Excalidraw 圖。
+提案作者是 OpenAI 跟 Anthropic 的 MCP 維護者加上 MCP-UI 作者。CopilotKit 用 Excalidraw 舉例，在對話裡描述一張圖，回來的就是可以直接編輯的 Excalidraw 圖。
 
 LangChain 說這種做法最難保證一致跟安全，所以必須隔離。
 
@@ -109,4 +109,4 @@ LangChain 的文件說，整個產品只選一種做法，是最常見的錯誤�
 
 他們建議看畫面的用途分開用：訂單確認這種流量大、要長得一模一樣的畫面用**控制型**，次要功能跟內部工具用**宣告型**，第三方的功能用**開放型**嵌進來。同一段對話裡，三種都可能出現。
 
-A2UI 的 roadmap 也寫了，要讓 A2UI 能跑在 MCP Apps 裡，MCP Apps 也能放進 A2UI 的畫面。
+A2UI 現在就能跑在 MCP Apps 裡，MCP Apps 也能嵌進 A2UI 的畫面。
