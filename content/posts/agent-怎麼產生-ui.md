@@ -37,21 +37,21 @@ cta:
 
 ![](/post-images/agent-怎麼產生-ui/cover.webp)
 
-## 用打字訂餐廳有多慢
+## 打字叫 agent 訂位有多慢
 
 ![](/post-images/agent-怎麼產生-ui/chat-vs-form.webp)
 
-Google 發表 A2UI 的文章拿訂餐廳舉例，如果只用文字讓 agent 幫你訂位，就得一題一題來回問，他們直接形容這樣 slow and inefficient。
+Google 發表 A2UI 的文章拿訂餐廳舉例，如果只用文字讓 agent 幫你訂位，就得一題一題來回，他們直接形容這樣是 slow and inefficient。
 
-文章裡的建議是直接給**一張表單**，上面放好日期選擇器、時間選擇器跟送出按鈕。
+文章裡的建議是 agent 直接給**一個表單**，讓使用者可以像操作網頁一樣。
 
-從前端先寫好元件到直接塞 HTML 進來，讓 agent 產生 UI 的做法分成好幾派。
+但是讓 agent 產生 UI 的做法分成好幾派，這篇貼文將會討論各種不同的方法。
 
 ## LangChain 的分類
 
 ![](/post-images/agent-怎麼產生-ui/spectrum.webp)
 
-LangChain 文件照**介面由誰來寫**，把這些做法排成一條光譜。
+LangChain 用**介面由誰來寫**來分類，把這些做法排成一條光譜。
 
 越往右每個功能的前端成本越低，但也越不可預測，品牌、無障礙、一致性跟安全都更難保證。
 
@@ -71,7 +71,7 @@ LangChain 說這種做法最好預測，適合機票、訂單確認這種一定�
 
 Google 的 A2UI 走**宣告型**，agent 回傳 JSON 描述畫面，前端再用自己的元件渲染，但只能挑目錄裡註冊過的元件，像是 `Card`、`Button`、`TextField`。
 
-他們擔心執行 LLM 產生的程式碼風險高，才把 A2UI 設計成只傳純資料，沒有可執行程式碼。
+他們擔心執行 LLM 產生的程式碼風險較高，才把 A2UI 設計成只傳純資料，沒有可執行程式碼。
 
 2025 年 12 月發表時是 v0.8，a2ui.org 目前標示 v1.0，React、Flutter、SwiftUI 等都有 renderer。
 
@@ -99,7 +99,7 @@ A2UI 是一個**協定**，規定 agent 回的 JSON 長什麼樣子。別家做�
 
 最右邊的**開放型**是 MCP Apps，由 MCP server 給 `ui://` 的 HTML，放進 sandbox iframe 裡跑。
 
-提案作者是 OpenAI 跟 Anthropic 的 MCP 維護者加上 MCP-UI 作者。CopilotKit 用 Excalidraw 舉例，在對話裡描述一張圖，回來的就是可以直接編輯的 Excalidraw 圖。
+提案作者是 OpenAI 跟 Anthropic 的 MCP 維護者加上 MCP-UI 作者。CopilotKit 用 Excalidraw 舉例，在對話裡描述一張圖，回傳的就是可以直接編輯的 Excalidraw 圖。
 
 LangChain 說這種做法最難保證一致跟安全，所以必須隔離。
 
@@ -107,6 +107,8 @@ LangChain 說這種做法最難保證一致跟安全，所以必須隔離。
 
 LangChain 的文件說，整個產品只選一種做法，是最常見的錯誤。
 
-他們建議看畫面的用途分開用：訂單確認這種流量大、要長得一模一樣的畫面用**控制型**，次要功能跟內部工具用**宣告型**，第三方的功能用**開放型**嵌進來。同一段對話裡，三種都可能出現。
+他們建議看畫面的用途分開用：訂單確認這種流量大、要長得一模一樣的畫面用**控制型**，次要功能跟內部工具用**宣告型**，第三方的功能用**開放型**嵌進來。
+
+所以同一段對話裡，三種其實都可能出現。
 
 A2UI 現在就能跑在 MCP Apps 裡，MCP Apps 也能嵌進 A2UI 的畫面。
