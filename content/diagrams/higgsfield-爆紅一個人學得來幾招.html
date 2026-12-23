@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .fig.bare .frame {
+        top: 8px;
+      }
+      .cmp {
+        height: 100%;
+        display: grid;
+        grid-template-columns: 300px 740px 170px 260px;
+        align-content: space-evenly;
+        align-items: center;
+        justify-content: center;
+      }
+      .cmp .pill {
+        text-align: center;
+      }
+      .cmp .arrow {
+        width: 80px;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 03：寫提示詞 vs 選模板，兩排同一條流程 -->
+    <div class="fig bare" id="prompt-to-preset" style="height: 440px">
+      <div class="frame">
+        <div class="cmp">
+          <span class="note">寫提示詞</span>
+          <span class="pill sm zh">自己描述鏡頭怎麼動</span>
+          <span class="arrow"></span>
+          <span class="pill sm zh">影片</span>
+          <span class="note">選模板</span>
+          <span class="pill sm zh fill">按一下 Eye Zoom</span>
+          <span class="arrow"></span>
+          <span class="pill sm zh">影片</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
