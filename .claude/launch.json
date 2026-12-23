@@ -7,6 +7,16 @@
       "runtimeArgs": ["dev", "-p", "3210"],
       "port": 3210,
       "url": "http://localhost:3210"
+    },
+    {
+      "name": "b2c-web-5695",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"$HOME/.nvm/versions/node/v24.22.0/bin:$PATH\" VALKEY_SESSION_PORT=6380 && cd /Users/leochiu.chiu/work/kkday-b2c-web/apps/main && node -v && pnpm exec nuxt dev"
+      ],
+      "port": 3001,
+      "url": "https://dev.kkday.com"
     }
   ]
 }
