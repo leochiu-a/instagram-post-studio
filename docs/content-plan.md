@@ -55,4 +55,4 @@
 - **後端**：記憶體快取為什麼要設上限、partial unique index 防重複、HTTP keep-alive 在省什麼
 - **AI 開發**：WebMCP 是什麼、AI 搜尋時代的 SEO
 - **前端**：`focusgroup` 取代手寫的方向鍵切換、按鈕為什麼不加 `cursor: pointer`、anchor positioning、CSS `random()`
-- **產品思維**：評分拉高，真的會帶來訂單嗎、設計師參與開發真的能加速嗎、AI 幫你下單是趨勢嗎
+- **產品思維**：評分拉高，真的會帶來訂單嗎、設計師參與開發真的能加速嗎、AI 幫你下單是趨勢嗎、Higgsfield 的成長手法，一個人學得來哪幾招（[研究筆記](research/higgsfield-marketing.md)）
