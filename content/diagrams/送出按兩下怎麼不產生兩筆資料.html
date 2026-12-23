@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .fig.bare .frame {
+        top: 8px;
+        padding: 36px;
+      }
+      .code.big {
+        height: 100%;
+        font-size: 60px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px 48px;
+        padding: 12px 24px 0;
+      }
+      .h {
+        font-size: 60px;
+        font-weight: 700;
+        color: var(--muted);
+        text-align: center;
+      }
+      .step {
+        font-size: 58px;
+        font-weight: 700;
+        text-align: center;
+        border: 7px solid var(--ink);
+        border-radius: 28px;
+        padding: 16px 0;
+      }
+      .step.ok {
+        border-color: var(--or);
+        background: var(--or);
+        color: #fff;
+      }
+      .result {
+        margin: 34px 24px 0;
+        border-top: 5px solid var(--line);
+        padding-top: 26px;
+        font-size: 64px;
+        font-weight: 700;
+        color: var(--or);
+        text-align: right;
+      }
+      .table {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr 1.3fr;
+        font-size: 58px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .table > div {
+        padding: 22px 20px;
+        border-bottom: 5px solid var(--line);
+      }
+      .table > .last {
+        border-bottom: 0;
+        color: var(--or);
+      }
+      .table > .th {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 01：連點兩下，時間由上往下 -->
+    <div class="fig bare" id="double-submit" style="height: 960px">
+      <div class="frame">
+        <div class="steps">
+          <div class="h">第一下</div>
+          <div class="h">第二下</div>
+          <div class="step">查報名：沒有</div>
+          <div></div>
+          <div></div>
+          <div class="step">查報名：沒有</div>
+          <div class="step ok">寫入報名</div>
+          <div></div>
+          <div></div>
+          <div class="step ok">寫入報名</div>
+        </div>
+        <div class="result">同一個人有 2 筆報名</div>
+      </div>
+    </div>
+
+    <!-- 03：一般 unique index 連取消的也算 -->
+    <div class="fig bare" id="full-unique" style="height: 460px">
+      <div class="frame">
+        <div class="table">
+          <div class="th mono">user_id</div>
+          <div class="th mono">event_id</div>
+          <div class="th mono">status</div>
+          <div class="th"></div>
+          <div class="mono">1</div>
+          <div class="mono">1</div>
+          <div class="mono">cancelled</div>
+          <div>取消的紀錄</div>
+          <div class="mono last">1</div>
+          <div class="mono last">1</div>
+          <div class="mono last">active</div>
+          <div class="last">重複，寫不進去</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04：partial unique index -->
+    <div class="fig bare" id="partial-index" style="height: 420px">
+      <div class="frame">
+        <div class="code big">
+          <div>CREATE UNIQUE INDEX one_active_signup</div>
+          <div>&nbsp;&nbsp;ON signups (user_id, event_id)</div>
+          <div>&nbsp;&nbsp;<span class="s">WHERE status = 'active'</span>;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05：ON CONFLICT 要帶同樣的 WHERE -->
+    <div class="fig bare" id="on-conflict" style="height: 690px">
+      <div class="frame">
+        <div class="code big">
+          <div>INSERT INTO signups</div>
+          <div>&nbsp;&nbsp;(user_id, event_id, status)</div>
+          <div>VALUES (1, 1, 'active')</div>
+          <div>ON CONFLICT (user_id, event_id)</div>
+          <div>&nbsp;&nbsp;<span class="s">WHERE status = 'active'</span> DO NOTHING</div>
+          <div>RETURNING id;</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
