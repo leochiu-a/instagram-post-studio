@@ -5,17 +5,19 @@ topic: "AI 開發"
 theme: "light"
 created: "2026-12-18T10:00:00.000Z"
 caption: |-
-  叫 agent 幫你訂餐廳，只能用文字的話，日期、時間、人數得一題一題來回問。
+  叫 AI agent 訂個餐廳，如果只能純打字一題一題來回，真的慢到讓人想自己開網頁。Google 發表 A2UI 時就拿這個舉例，直接形容這樣 slow and inefficient，建議乾脆讓 agent 丟一個表單出來。
 
-  這一年多 Google、OpenAI、Anthropic 跟幾個開源團隊各自推出讓 agent 直接回 UI 的做法，想把這種一來一回改成直接給你一張表單。攤成一條光譜就差在介面是誰寫的，前端寫得越少，品牌、無障礙跟安全就越難顧。
+  但現在讓 agent 產生 UI 的做法分成好幾派，從前端先把元件寫好的控制型、回傳純資料 JSON 的宣告型，到直接給 HTML 放進 sandbox iframe 跑的開放型，標準正在大亂鬥。
 
-  這篇拆了光譜上的三派做法，元件前端先寫好、交給 agent 決定何時顯示的那一派，讓 agent 回 JSON 描述畫面的 Google A2UI，還有讓 MCP server 直接給一段 HTML 放進 sandbox iframe 跑的 MCP Apps，最後是 LangChain 建議怎麼把三種混在一起用。
+  這篇把 CopilotKit 用的 AG-UI、Google 的 A2UI、Vercel Labs 開源的 json-render 跟 MCP Apps 排開來比，還順便拆解了 json-render 跟 A2UI 到底差在哪，以及三種做法怎麼在同一段對話裡混著用。
 
-  三派底下還有一層 AG-UI 管 agent 跟前端怎麼傳資料，這篇先沒細講，整理的來源連結放在第一則留言。
+  不過這篇沒有細講 AG-UI 怎麼在 agent 跟前端之間傳資料。
 
-  如果是你們自己的產品，會想讓 agent 動態組畫面，還是元件都先寫好比較安心？
+  來源連結我放在第一則留言，有興趣可以點過去看。
 
-  #前端 #軟體工程師 #AIAgent #A2UI #MCP #frontend #AI
+  你們家的產品現在在做 AI 介面的話，會想先從哪一派開始試？
+
+  #GenerativeUI #A2UI #MCP #AGUI #前端開發 #AI工程 #AI應用 #軟體工程
 comment: |-
   LangChain 的整理：https://docs.langchain.com/oss/javascript/langchain/frontend/generative-ui-overview
   A2UI：https://a2ui.org/
