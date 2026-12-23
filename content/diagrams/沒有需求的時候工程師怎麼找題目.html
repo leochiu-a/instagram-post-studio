@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="_kit.css" />
+    <style>
+      .fig.bare .frame {
+        top: 12px;
+      }
+      /* 上下兩排同樣的流程，同一欄等寬，箭頭才會對齊 */
+      .cmp {
+        height: 100%;
+        display: grid;
+        grid-template-columns: auto auto auto auto auto auto;
+        align-content: center;
+        justify-content: center;
+        align-items: center;
+        row-gap: 56px;
+      }
+      .cmp .pill {
+        text-align: center;
+      }
+      .cmp > .note {
+        margin-right: 44px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 03：同一個點子，排隊跟先做小測試的差別 -->
+    <div class="fig bare" id="backlog-paths" style="height: 480px">
+      <div class="frame">
+        <div class="cmp">
+          <span class="note">照順序排</span>
+          <span class="pill zh">低優先</span>
+          <span class="arrow"></span>
+          <span class="pill zh dash">等半年</span>
+          <span class="arrow"></span>
+          <span class="pill zh dash">還沒做</span>
+          <span class="note">先做測試</span>
+          <span class="pill zh">寫幾天</span>
+          <span class="arrow"></span>
+          <span class="pill zh or">A/B 測試</span>
+          <span class="arrow"></span>
+          <span class="pill zh or">看到結果</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
