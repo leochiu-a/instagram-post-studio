@@ -242,5 +242,20 @@ export function usePost(id: string) {
     [update, id],
   );
 
-  return { post, meta, update, updateMeta, setSlides };
+  /**
+   * 改某一頁的欄位。以 store 當下的頁面為準，不吃呼叫端 render 時的那份：
+   * 畫布上的字是延後寫回的，這段時間頁面可能已經被排序或刪掉。
+   */
+  const patchSlide = useCallback(
+    (slideId: string, changes: Partial<Slide>) => {
+      const slides = collection.posts[id]?.slides;
+      if (!slides?.some((slide) => slide.id === slideId)) return;
+      setSlides(
+        slides.map((slide) => (slide.id === slideId ? ({ ...slide, ...changes } as Slide) : slide)),
+      );
+    },
+    [setSlides, id],
+  );
+
+  return { post, meta, update, updateMeta, setSlides, patchSlide };
 }

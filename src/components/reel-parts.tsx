@@ -90,6 +90,25 @@ function highlightCss(line: string) {
   return <span style={TOKEN.punct}>{line}</span>;
 }
 
+/** 只分得出關鍵字、字串、函式名，夠示範用的短程式碼上色就好 */
+function highlightJs(line: string) {
+  return line
+    .split(/(\b(?:function|const|return|if)\b|`[^`]*`|"[^"]*"|[\w$]+(?=\())/)
+    .map((part, i) => {
+      if (i % 2 === 0) return part;
+      const style = /^(function|const|return|if)$/.test(part)
+        ? TOKEN.selector
+        : /^[`"]/.test(part)
+          ? TOKEN.value
+          : TOKEN.property;
+      return (
+        <span key={i} style={style}>
+          {part}
+        </span>
+      );
+    });
+}
+
 /**
  * 整塊一起出現的程式碼（深色面板 + 語法色）。重點行底下墊一層萊姆綠框，
  * 透明度吃 --hl，讓時間軸決定它什麼時候亮起來。
@@ -98,12 +117,14 @@ export function CodeBlock({
   name,
   lines,
   highlight,
+  lang = "css",
 }: {
   name: string;
-  /** 支援 `.selector {`、`property: value;`、`}` 與整行的 `/* 註解 *\/` */
+  /** CSS 支援 `.selector {`、`property: value;`、`}` 與整行的 `/* 註解 *\/` */
   lines: string[];
   /** 要高亮的那一行（0 起算）；那一行會標成 data-r={`${name}-hl`} */
   highlight?: number;
+  lang?: "css" | "js";
 }) {
   const c = REEL_METRICS.code;
   return (
@@ -143,7 +164,9 @@ export function CodeBlock({
               }}
             />
           )}
-          <span style={{ position: "relative" }}>{highlightCss(line)}</span>
+          <span style={{ position: "relative" }}>
+            {lang === "js" ? highlightJs(line) : highlightCss(line)}
+          </span>
         </div>
       ))}
     </div>

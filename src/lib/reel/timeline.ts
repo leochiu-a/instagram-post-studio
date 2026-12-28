@@ -30,6 +30,11 @@ export interface Props {
   ch?: number;
   /** 寫進 CSS 變數 --hl，給程式碼高亮行用 */
   hl?: number;
+  /**
+   * 寫進 CSS 變數 --p，給要真的改版面的動畫用（例如 `top: calc(var(--p) * 150px)`）。
+   * transform 不會觸發重新排版，要示範瀏覽器自己重算位置時只能動版面屬性
+   */
+  p?: number;
 }
 
 type Key = Partial<Props> & { e?: Easing };
@@ -47,7 +52,7 @@ function sample(keys: FullKey[], t: number): Props {
   const b = keys[i];
   const k = EASE[b.e]((t - a.t) / (b.t - a.t));
   const out = { ...b };
-  for (const p of ["o", "x", "y", "s", "cw", "ch", "hl"] as const) {
+  for (const p of ["o", "x", "y", "s", "cw", "ch", "hl", "p"] as const) {
     const from = a[p];
     const to = b[p];
     if (from !== undefined && to !== undefined) out[p] = from + (to - from) * k;
@@ -63,6 +68,7 @@ function apply(el: HTMLElement, v: Props) {
   if (v.cw !== undefined) el.style.clipPath = `inset(-20px ${100 - v.cw}% -20px 0)`;
   if (v.ch !== undefined) el.style.clipPath = `inset(0 -20px ${100 - v.ch}% -20px)`;
   if (v.hl !== undefined) el.style.setProperty("--hl", String(v.hl));
+  if (v.p !== undefined) el.style.setProperty("--p", String(v.p));
 }
 
 export interface ShowOptions {
@@ -96,6 +102,7 @@ export class Timeline {
     for (const { el } of this.tracks) {
       for (const p of ["opacity", "visibility", "transform", "clipPath"] as const) el.style[p] = "";
       el.style.removeProperty("--hl");
+      el.style.removeProperty("--p");
     }
     this.created = [];
     this.tracks = [];

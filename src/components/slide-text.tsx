@@ -1,6 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** 停手多久才寫回貼文。跟 Markdown 面板套用到逐頁的節奏一致 */
+const COMMIT_DELAY = 600;
 
 /** 高度跟著內容長，不出現捲軸 —— 外層版位自己會裁，跟顯示時的行為一致 */
 function fitHeight(node: HTMLTextAreaElement | null) {
@@ -38,14 +41,8 @@ export function SlideText({ value, onChange, multiline = false, children }: Slid
     : ({ display: "inline-block", maxWidth: "100%", verticalAlign: "top" } as const);
 
   const [editing, setEditing] = useState(false);
-  const original = useRef(value);
 
   if (!onChange) return <>{children}</>;
-
-  const start = () => {
-    original.current = value;
-    setEditing(true);
-  };
 
   if (!editing) {
     return (
@@ -53,7 +50,7 @@ export function SlideText({ value, onChange, multiline = false, children }: Slid
         type="button"
         title="點一下直接改字"
         className="slide-text"
-        onClick={start}
+        onClick={() => setEditing(true)}
         style={{
           ...box,
           padding: 0,
@@ -71,13 +68,73 @@ export function SlideText({ value, onChange, multiline = false, children }: Slid
   }
 
   return (
+    <SlideTextInput
+      value={value}
+      onChange={onChange}
+      multiline={multiline}
+      box={box}
+      onDone={() => setEditing(false)}
+    />
+  );
+}
+
+interface SlideTextInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  multiline: boolean;
+  box: React.CSSProperties;
+  onDone: () => void;
+}
+
+/**
+ * 正在打的字先留在這裡，停手或離開時才寫回貼文：寫回會重畫整個編輯器
+ * （每張預覽、縮圖、Markdown 面板），每個字都寫一次就跟不上打字。
+ */
+function SlideTextInput({ value, onChange, multiline, box, onDone }: SlideTextInputProps) {
+  /** 還沒寫回的內容，null 是已經跟貼文一致 */
+  const [draft, setDraft] = useState<string | null>(null);
+  const pending = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const original = useRef(value);
+
+  const latestOnChange = useRef(onChange);
+  useEffect(() => {
+    latestOnChange.current = onChange;
+  });
+
+  const commit = useCallback(() => {
+    clearTimeout(timer.current);
+    if (pending.current === null) return;
+    latestOnChange.current(pending.current);
+    pending.current = null;
+    setDraft(null);
+  }, []);
+
+  const edit = (next: string) => {
+    pending.current = next;
+    setDraft(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(commit, COMMIT_DELAY);
+  };
+
+  useEffect(() => {
+    // capture：要搶在 post-store 的 flushOnHide 之前寫回，關分頁那次存檔才包含最後幾個字
+    document.addEventListener("visibilitychange", commit, { capture: true });
+    return () => {
+      document.removeEventListener("visibilitychange", commit, { capture: true });
+      // 上一頁這種離開方式不會觸發 blur
+      commit();
+    };
+  }, [commit]);
+
+  return (
     <textarea
       ref={fitHeight}
       className="slide-text"
       data-editing
       // oxlint-disable-next-line jsx-a11y/no-autofocus -- 點下去就是要開始打字
       autoFocus
-      value={value}
+      value={draft ?? value}
       rows={1}
       spellCheck={false}
       onFocus={(event) => {
@@ -86,16 +143,21 @@ export function SlideText({ value, onChange, multiline = false, children }: Slid
       }}
       onChange={(event) => {
         fitHeight(event.currentTarget);
-        onChange(multiline ? event.target.value : event.target.value.replace(/\n/g, ""));
+        edit(multiline ? event.target.value : event.target.value.replace(/\n/g, ""));
       }}
-      onBlur={() => setEditing(false)}
+      onBlur={() => {
+        commit();
+        onDone();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          onChange(original.current);
-          setEditing(false);
+          edit(original.current);
+          commit();
+          onDone();
         } else if (event.key === "Enter" && !multiline && !event.nativeEvent.isComposing) {
           event.preventDefault();
-          setEditing(false);
+          commit();
+          onDone();
         }
       }}
       style={{

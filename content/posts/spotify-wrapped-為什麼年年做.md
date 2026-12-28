@@ -11,7 +11,7 @@ caption: |-
 
   可是 2024 年它也翻過車，做得太省、加了 AI 回顧，那年的成長掉到五年最低。
 
-  上週寫了「每個新功能都要賺錢嗎」，年度回顧剛好是一個不直接賺錢的功能，Spotify 每年還是會看有多少人用、分享幾次。
+  之前寫過「每個新功能都要賺錢嗎」，年度回顧剛好是一個不直接賺錢的功能，Spotify 每年還是會看有多少人用、分享幾次。
 
   你們的產品有一整年的使用資料嗎？要做年度回顧的話，你會放什麼？
 
@@ -22,6 +22,7 @@ comment: |-
   TechCrunch：https://techcrunch.com/2026/02/10/spotify-hits-a-record-751m-monthly-users-thanks-to-wrapped-new-free-features/
   Spotify Newsroom：https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/
   Hightouch：https://lifecycle-leaders.hightouch.com/p/what-marketers-miss-about-spotify-wrapped
+aiGenerated: true
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
@@ -39,9 +40,9 @@ cta:
 
 ## 每年 12 月的限動
 
-每年 12 月限動都會被 Spotify 的年度回顧洗版。這個功能從 2016 年 12 月開始做，前一年先有比較陽春的 Year in Music，2019 年才做進 App 裡。
+每年 12 月限動都會被 Spotify 的年度回顧洗版。這個功能是從 2016 年 12 月開始做的，在這之前先有比較陽春的 Year in Music，2019 年才正式做進 App 裡。
 
-不用付錢，免費會員也看得到。
+最令人驚艷的是這個功能不用付錢，免費會員也看得到。
 
 Spotify 澳紐行銷主管 Rosie Rothery 跟 Fortune 說：
 
@@ -61,11 +62,11 @@ Spotify 市場與訂閱資深副總 Gustav Gyllenhammar 跟 Fortune 這樣形容
 
 by far the biggest tailwind we have as a business
 
-Fortune 寫到，年度回顧上線那天是 Spotify **新增訂閱最多的日子之一**。那 6 億多次分享都是使用者自己貼的，Spotify 一毛錢都沒付。
+Fortune 寫到，年度回顧上線那天是 Spotify **新增訂閱最多的日子之一**。那 6 億多次分享都是使用者自己貼的，Spotify 一毛錢都沒付，年度回顧變成價值非常高的廣告手段之一。
 
-## 2024 年加了 AI 被罵
+## 2024 年加了 AI 結果被罵
 
-2024 年 Spotify 做了一版比較精簡的年度回顧，加了 AI 生成的語音回顧，拿掉一些大家喜歡看的數據，使用者嫌 AI 評語常講錯。
+2024 年 Spotify 做了一版比較精簡的年度回顧，加了 AI 生成的語音回顧，拿掉一些大家喜歡看的數據，結果使用者還嫌 AI 評語常講錯。
 
 Gyllenhammar 轉述使用者的抱怨：
 
@@ -85,7 +86,7 @@ Hightouch 的看法是，大部分品牌手上也有資料，只是沒有一套�
 
 ## Spotify 每年看的三個數字
 
-上週寫「每個新功能都要賺錢嗎」時提過，功能可以不直接賺錢，但要有假設、有指標。
+之前寫「每個新功能都要賺錢嗎」這篇貼文時提過，功能可以不直接賺錢，但要有假設、有指標。
 
 年度回顧沒收費，Spotify 每年還是會看這三個數字：
 

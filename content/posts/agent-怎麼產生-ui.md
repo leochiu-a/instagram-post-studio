@@ -24,6 +24,8 @@ comment: |-
   json-render：https://json-render.dev/
   MCP Apps：https://blog.modelcontextprotocol.io/posts/2025-11-21-mcp-apps/
 aiGenerated: true
+instagram: "https://www.instagram.com/p/DhSXXOek8yc/"
+published: "2026-12-23T10:01:22.562Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"

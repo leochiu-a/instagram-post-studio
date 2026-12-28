@@ -225,6 +225,32 @@ test("點畫布上的文字可以直接改，Esc 還原", async ({ page }) => {
   await expect(card, "Esc 還原成這次點進來之前的樣子").toContainText("改過的標題");
 });
 
+test("畫布上打的字停手後才寫回，而且會存進檔案", async ({ page, app }) => {
+  const card = page.locator("[data-preview-slide]").nth(2);
+  await card.locator("button.slide-text").last().click();
+  const input = card.locator("textarea[data-editing]");
+  await input.pressSequentially("新的字");
+  await expect(input).toHaveValue(/新的字$/);
+
+  const thumb = page.getByLabel("第 3 張縮圖", { exact: true });
+  await expect(thumb, "沒有離開欄位，停手後縮圖也會跟上").toContainText("新的字");
+  await expect(input, "寫回時不能打斷編輯").toBeFocused();
+  await expect.poll(async () => (await app.read(app.tag))?.draft).toContain("新的字");
+});
+
+test("還沒寫回就離開，最後幾個字也不會掉", async ({ page, app }) => {
+  const card = page.locator("[data-preview-slide]").nth(2);
+  await card.locator("button.slide-text").last().click();
+  await card.locator("textarea[data-editing]").fill("離開前的字");
+  // 關分頁：同一個事件裡要先寫回、再存檔
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.goto("about:blank");
+  await expect.poll(async () => (await app.read(app.tag))?.draft).toContain("離開前的字");
+});
+
 test("窄螢幕的逐頁不開表單，頁面動作在每張上方的工具列", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "逐頁" }).click();

@@ -103,7 +103,7 @@ function PanelLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function PostEditor({ postId }: { postId: string }) {
-  const { post, meta, update, updateMeta, setSlides } = usePost(postId);
+  const { post, meta, update, updateMeta, setSlides, patchSlide } = usePost(postId);
   const hydrated = useHydrated();
   const [panel, setPanel] = usePanel();
   const { width: panelWidth, resize } = usePanelWidth();
@@ -417,7 +417,7 @@ export function PostEditor({ postId }: { postId: string }) {
               activeId={activeId}
               onSelect={setActiveId}
               onDownload={(slide, index) => void exportOne(slide, index)}
-              onEdit={(id, changes) => ops.patch(id, changes)}
+              onEdit={patchSlide}
               renderToolbar={(slide, index) => (
                 <SlideToolbar
                   ops={ops}

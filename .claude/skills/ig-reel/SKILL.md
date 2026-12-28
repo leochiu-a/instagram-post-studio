@@ -71,8 +71,8 @@ Scene 把**整支影片會出現的所有東西**同時渲染出來，全部絕�
 | `RichText`（`rich-text.tsx`）   | 其他要吃行內標記的文字（例如說明卡片）                                                           |
 | 頁首                            | `ReelStage` 自己會畫（`data-r="header"`），Scene 裡不要再放一份                                  |
 
-`CodeBlock` 的語法上色只認 `.selector {`、`property: value;`、`}` 與整行的 `/* 註解 */`。要示範 JS／HTML
-的話先擴充 `highlightCss`，不要在 reel 裡另寫一套。
+`CodeBlock` 預設上 CSS 的色，只認 `.selector {`、`property: value;`、`}` 與整行的 `/* 註解 */`；JS 加
+`lang="js"`。要示範 HTML 的話在 `reel-parts.tsx` 擴充，不要在 reel 裡另寫一套。
 
 ### 配色與版位
 
@@ -143,6 +143,10 @@ tl.track(el, [[秒, { o, x, y, s, cw, ch, hl, e }], ...]); // 自己排關鍵影
 
 - `o` 透明度、`x`/`y` 位移、`s` 縮放、`cw`/`ch` 由左往右／由上往下揭露（畫線用）、
   `hl` 程式碼高亮行的亮度、`e` 是**到這一格**的緩動（`out` 預設、`in`、`inOut`、`back`、`linear`）。
+- `p` 寫進 CSS 變數 `--p`，給要真的改版面的動畫用（`top: calc(var(--p) * 150px)`）。transform 不會觸發
+  重新排版，要示範瀏覽器自己重算位置（anchor positioning、container query）只能動版面屬性，做法見
+  `src/reels/css-anchor-positioning`。`position-try-fallbacks` 會記住上一次放得下的位置，所以翻不翻面
+  跟之前捲到哪有關，要捲到真的放不下才會換。
 - 沒寫到的屬性沿用前一格。第一格之前停在第一格、最後一格之後停在最後一格。
 
 **同一個元素只能有一條 track。** 兩條 track 作用在同一個元素時，後排的那條在任何時間點

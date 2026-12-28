@@ -1,0 +1,319 @@
+/*
+  顏色全部來自 ReelStage 設在根節點上的 --reel-* 變數，這裡只管版面。
+  示範區的 tooltip 與子選單是真的用 anchor positioning 定位，會不會翻面由瀏覽器決定；
+  時間軸只改 --p（捲動了多少、選單離右邊多近），不直接移動 tooltip。
+*/
+
+.abs {
+  position: absolute;
+}
+
+/* ---------- 示範區：一個會捲動的視窗 ---------- */
+.window {
+  left: 71.12px;
+  width: 935.84px;
+  height: 520px;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--reel-card);
+  border: 2px solid var(--reel-line);
+}
+
+.bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px;
+  background: var(--reel-panel);
+  border-bottom: 2px solid var(--reel-line);
+}
+
+.bar i {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--reel-muted);
+}
+
+/* 可視範圍：超出就裁掉，也是 tooltip 的 containing block，翻不翻面看它 */
+.view {
+  position: absolute;
+  inset: 44px 0 0;
+  overflow: hidden;
+}
+
+/* --p = 1 是按鈕在正中間，0 是捲到貼近上緣，1.8 是貼近下緣 */
+.page {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 472px;
+  top: calc((var(--p, 1) - 1) * 150px);
+}
+
+.btn {
+  position: absolute;
+  top: 196px;
+  left: calc(50% - 100px);
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 80px;
+  border-radius: 20px;
+  font-size: 36px;
+  font-weight: 700;
+  background: var(--reel-brand);
+  color: var(--reel-brand-ink);
+  anchor-name: --btn;
+}
+
+.line {
+  position: absolute;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--reel-line);
+}
+
+.tip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 320px;
+  height: 84px;
+  border-radius: 18px;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--reel-text);
+  color: var(--reel-ink);
+}
+
+/* 原本的寫法：對父層定位，靠邊就被裁掉 */
+.tip.abs {
+  bottom: calc(100% + 16px);
+  left: calc(50% - 160px);
+}
+
+.tip.anchored {
+  margin: 16px;
+  position-anchor: --btn;
+  position-area: top;
+}
+
+.tip.flip {
+  position-try-fallbacks: flip-block;
+}
+
+.tip.right {
+  position-area: right;
+}
+
+.tip.bottom {
+  position-area: bottom;
+}
+
+.tip.left {
+  position-area: left;
+}
+
+.tip.value {
+  width: 180px;
+  font-family: var(--font-jetbrains), monospace;
+}
+
+/* ---------- 標註 ---------- */
+.name {
+  position: absolute;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font:
+    700 28px/1 var(--font-jetbrains),
+    monospace;
+  color: var(--reel-ink);
+  background: var(--reel-ok);
+}
+
+.link {
+  position: absolute;
+  width: 0;
+  border-left: 5px solid var(--reel-ok);
+}
+
+.gridH {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 3px dashed color-mix(in srgb, var(--reel-text) 40%, transparent);
+}
+
+.gridV {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 3px dashed color-mix(in srgb, var(--reel-text) 40%, transparent);
+}
+
+.cell {
+  position: absolute;
+  background: color-mix(in srgb, var(--reel-ok) 22%, transparent);
+}
+
+.mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--reel-ink);
+  background: var(--reel-bad);
+}
+
+.mark.ok {
+  color: var(--reel-ink);
+  background: var(--reel-ok);
+}
+
+/* ---------- 第二例：子選單 ---------- */
+.menu {
+  position: absolute;
+  display: grid;
+  width: 300px;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--reel-panel);
+  border: 2px solid var(--reel-line);
+}
+
+/* --p = 1 是選單在左邊，0 是靠近右邊 */
+.menu.root {
+  top: 90px;
+  left: calc(110px + (1 - var(--p, 1)) * 460px);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+  padding: 0 22px;
+  border-radius: 16px;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.item.open {
+  background: var(--reel-brand);
+  color: var(--reel-brand-ink);
+  anchor-name: --share;
+}
+
+.menu.sub {
+  margin: 0 20px;
+  position-anchor: --share;
+  position-area: right span-bottom;
+  position-try-fallbacks: flip-inline;
+}
+
+/* ---------- 封面 ---------- */
+.coverEp {
+  position: absolute;
+  left: 73.04px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--reel-ink);
+  background: var(--reel-ok);
+}
+
+.coverTitle {
+  position: absolute;
+  left: 73.04px;
+  width: 935.84px;
+  font-size: 100px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- 瀏覽器支援 ---------- */
+.support {
+  left: 71.12px;
+  width: 935.84px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.browser {
+  display: grid;
+  gap: 14px;
+  padding: 40px;
+  border-radius: 28px;
+  background: var(--reel-card);
+  border: 2px solid var(--reel-line);
+}
+
+.browserName {
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--reel-muted);
+}
+
+.browserVer {
+  font:
+    700 96px/1 var(--font-jetbrains),
+    monospace;
+}
+
+.browserVer small {
+  margin-left: 6px;
+  font-size: 36px;
+  color: var(--reel-muted);
+}
+
+.baseline {
+  left: 71.12px;
+  width: 935.84px;
+  padding: 34px;
+  border-radius: 28px;
+  text-align: center;
+  font-size: 44px;
+  line-height: 1.3;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--reel-ok) 12%, transparent);
+  border: 2px solid color-mix(in srgb, var(--reel-ok) 60%, transparent);
+  color: var(--reel-ok);
+}
+
+/* ---------- 結尾 ---------- */
+/* 總結也是程式碼，跟 CodeBlock 用同一組顏色（淺色版是深底） */
+.summary {
+  left: 71.12px;
+  width: 935.84px;
+  padding: 30px 0;
+  border-radius: 28px;
+  text-align: center;
+  white-space: nowrap;
+  font:
+    700 36px/1.6 var(--font-jetbrains),
+    monospace;
+  background: var(--reel-code-bg);
+  border: 2px solid var(--reel-code-line);
+  color: var(--reel-code-highlight);
+}
+
+.summary span {
+  color: var(--reel-code-property);
+}
