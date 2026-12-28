@@ -389,6 +389,7 @@ export function PostEditor({ postId }: { postId: string }) {
                   postId={postId}
                   slides={post.slides}
                   onChange={setSlides}
+                  onPatch={patchSlide}
                   activeId={activeId}
                   onFocus={(id) => {
                     if (!isSplitLayout()) return;
@@ -421,6 +422,7 @@ export function PostEditor({ postId }: { postId: string }) {
               renderToolbar={(slide, index) => (
                 <SlideToolbar
                   ops={ops}
+                  onPatch={patchSlide}
                   slide={slide}
                   index={index}
                   count={post.slides.length}

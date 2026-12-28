@@ -251,6 +251,34 @@ test("還沒寫回就離開，最後幾個字也不會掉", async ({ page, app }
   await expect.poll(async () => (await app.read(app.tag))?.draft).toContain("離開前的字");
 });
 
+test("逐頁表單停手後才寫回；換欄位時前一欄立刻寫回", async ({ page, app }) => {
+  await page.getByRole("button", { name: "逐頁" }).click();
+  const heading = page.getByLabel("標題", { exact: true }).first();
+  const body = page.getByLabel("內文").first();
+  const card = page.locator("[data-preview-slide]").nth(1);
+
+  await heading.fill("表單改的標題");
+  await body.focus();
+  await expect(card).toContainText("表單改的標題");
+
+  await body.fill("表單改的內文");
+  await expect(card, "沒有離開欄位，停手後預覽也會跟上").toContainText("表單改的內文");
+  await expect(body, "寫回時不能打斷編輯").toBeFocused();
+
+  await expect
+    .poll(async () => (await app.read(app.tag))?.draft)
+    .toMatch(/## 表單改的標題[^#]*表單改的內文/);
+});
+
+test("表單打到一半直接刪掉那一頁，不會把它寫回來", async ({ page, app }) => {
+  await page.getByRole("button", { name: "逐頁" }).click();
+  await page.getByLabel("內文").first().fill("要刪掉的內文");
+  await page.getByRole("button", { name: "刪除這一頁" }).nth(1).click();
+  await expect(page.locator("[data-preview-slide]")).toHaveCount(SLIDES.length - 1);
+  await expect.poll(async () => (await app.read(app.tag))?.slides.length).toBe(SLIDES.length - 1);
+  await expect(page.locator("main")).not.toContainText("要刪掉的內文");
+});
+
 test("窄螢幕的逐頁不開表單，頁面動作在每張上方的工具列", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "逐頁" }).click();

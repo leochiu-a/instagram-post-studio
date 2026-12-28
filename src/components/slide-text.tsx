@@ -1,9 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-
-/** 停手多久才寫回貼文。跟 Markdown 面板套用到逐頁的節奏一致 */
-const COMMIT_DELAY = 600;
+import { useRef, useState } from "react";
+import { useDraftValue } from "@/lib/use-draft-value";
 
 /** 高度跟著內容長，不出現捲軸 —— 外層版位自己會裁，跟顯示時的行為一致 */
 function fitHeight(node: HTMLTextAreaElement | null) {
@@ -86,46 +84,9 @@ interface SlideTextInputProps {
   onDone: () => void;
 }
 
-/**
- * 正在打的字先留在這裡，停手或離開時才寫回貼文：寫回會重畫整個編輯器
- * （每張預覽、縮圖、Markdown 面板），每個字都寫一次就跟不上打字。
- */
 function SlideTextInput({ value, onChange, multiline, box, onDone }: SlideTextInputProps) {
-  /** 還沒寫回的內容，null 是已經跟貼文一致 */
-  const [draft, setDraft] = useState<string | null>(null);
-  const pending = useRef<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const draft = useDraftValue(value, onChange);
   const original = useRef(value);
-
-  const latestOnChange = useRef(onChange);
-  useEffect(() => {
-    latestOnChange.current = onChange;
-  });
-
-  const commit = useCallback(() => {
-    clearTimeout(timer.current);
-    if (pending.current === null) return;
-    latestOnChange.current(pending.current);
-    pending.current = null;
-    setDraft(null);
-  }, []);
-
-  const edit = (next: string) => {
-    pending.current = next;
-    setDraft(next);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(commit, COMMIT_DELAY);
-  };
-
-  useEffect(() => {
-    // capture：要搶在 post-store 的 flushOnHide 之前寫回，關分頁那次存檔才包含最後幾個字
-    document.addEventListener("visibilitychange", commit, { capture: true });
-    return () => {
-      document.removeEventListener("visibilitychange", commit, { capture: true });
-      // 上一頁這種離開方式不會觸發 blur
-      commit();
-    };
-  }, [commit]);
 
   return (
     <textarea
@@ -134,7 +95,7 @@ function SlideTextInput({ value, onChange, multiline, box, onDone }: SlideTextIn
       data-editing
       // oxlint-disable-next-line jsx-a11y/no-autofocus -- 點下去就是要開始打字
       autoFocus
-      value={draft ?? value}
+      value={draft.value}
       rows={1}
       spellCheck={false}
       onFocus={(event) => {
@@ -143,20 +104,20 @@ function SlideTextInput({ value, onChange, multiline, box, onDone }: SlideTextIn
       }}
       onChange={(event) => {
         fitHeight(event.currentTarget);
-        edit(multiline ? event.target.value : event.target.value.replace(/\n/g, ""));
+        draft.edit(multiline ? event.target.value : event.target.value.replace(/\n/g, ""));
       }}
       onBlur={() => {
-        commit();
+        draft.commit();
         onDone();
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          edit(original.current);
-          commit();
+          draft.edit(original.current);
+          draft.commit();
           onDone();
         } else if (event.key === "Enter" && !multiline && !event.nativeEvent.isComposing) {
           event.preventDefault();
-          commit();
+          draft.commit();
           onDone();
         }
       }}

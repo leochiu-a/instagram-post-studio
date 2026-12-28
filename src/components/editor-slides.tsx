@@ -12,17 +12,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { makeCtaSlide } from "@/lib/markdown";
 import { KIND_LABEL, newId, type Slide } from "@/lib/types";
+import { useDraftValue } from "@/lib/use-draft-value";
 
 /**
  * 動到頁面結構的操作。逐頁表單（桌機）與預覽底下的控制列（窄螢幕）共用，
  * 兩邊改的都是同一份 slides。
  */
 export function slideOps(slides: Slide[], onChange: (slides: Slide[]) => void) {
-  const patch = (id: string, changes: Partial<Slide>) =>
-    onChange(
-      slides.map((slide) => (slide.id === id ? ({ ...slide, ...changes } as Slide) : slide)),
-    );
-
   const move = (index: number, delta: number) => {
     const target = index + delta;
     if (target < 0 || target >= slides.length) return;
@@ -46,7 +42,7 @@ export function slideOps(slides: Slide[], onChange: (slides: Slide[]) => void) {
     onChange(next);
   };
 
-  return { patch, move, remove, addContent };
+  return { move, remove, addContent };
 }
 
 type SlideOps = ReturnType<typeof slideOps>;
@@ -128,18 +124,63 @@ export function AddSlideButtons({
   );
 }
 
+interface DraftFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function DraftInput({
+  value,
+  onChange,
+  ...props
+}: DraftFieldProps & Omit<React.ComponentProps<typeof Input>, keyof DraftFieldProps>) {
+  const draft = useDraftValue(value, onChange);
+  return (
+    <Input
+      {...props}
+      value={draft.value}
+      onChange={(event) => draft.edit(event.target.value)}
+      onBlur={draft.commit}
+    />
+  );
+}
+
+function DraftTextarea({
+  value,
+  onChange,
+  ...props
+}: DraftFieldProps & Omit<React.ComponentProps<typeof Textarea>, keyof DraftFieldProps>) {
+  const draft = useDraftValue(value, onChange);
+  return (
+    <Textarea
+      {...props}
+      value={draft.value}
+      onChange={(event) => draft.edit(event.target.value)}
+      onBlur={draft.commit}
+    />
+  );
+}
+
 interface EditorSlidesProps {
   /** 上傳的圖以貼文 id 分資料夾，所以圖片欄位要知道自己屬於哪一篇 */
   postId: string;
   slides: Slide[];
   onChange: (slides: Slide[]) => void;
+  /** 改某一頁的欄位（見 post-store 的 patchSlide） */
+  onPatch: (id: string, changes: Partial<Slide>) => void;
   activeId: string | null;
   onFocus: (id: string) => void;
 }
 
-export function EditorSlides({ postId, slides, onChange, activeId, onFocus }: EditorSlidesProps) {
+export function EditorSlides({
+  postId,
+  slides,
+  onChange,
+  onPatch,
+  activeId,
+  onFocus,
+}: EditorSlidesProps) {
   const ops = slideOps(slides, onChange);
-  const { patch } = ops;
 
   return (
     <div className="flex shrink-0 flex-col gap-3">
@@ -180,10 +221,10 @@ export function EditorSlides({ postId, slides, onChange, activeId, onFocus }: Ed
               <>
                 <Field>
                   <FieldLabel htmlFor={`${slide.id}-title`}>封面大標</FieldLabel>
-                  <Textarea
+                  <DraftTextarea
                     id={`${slide.id}-title`}
                     value={slide.title}
-                    onChange={(event) => patch(slide.id, { title: event.target.value })}
+                    onChange={(title) => onPatch(slide.id, { title })}
                   />
                 </Field>
               </>
@@ -198,24 +239,24 @@ export function EditorSlides({ postId, slides, onChange, activeId, onFocus }: Ed
                       id={`${slide.id}-badge`}
                       className="font-mono tabular-nums"
                       value={slide.badge}
-                      onChange={(event) => patch(slide.id, { badge: event.target.value })}
+                      onChange={(event) => onPatch(slide.id, { badge: event.target.value })}
                     />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor={`${slide.id}-heading`}>標題</FieldLabel>
-                    <Input
+                    <DraftInput
                       id={`${slide.id}-heading`}
                       value={slide.heading}
-                      onChange={(event) => patch(slide.id, { heading: event.target.value })}
+                      onChange={(heading) => onPatch(slide.id, { heading })}
                     />
                   </Field>
                 </div>
                 <Field>
                   <FieldLabel htmlFor={`${slide.id}-body`}>內文</FieldLabel>
-                  <Textarea
+                  <DraftTextarea
                     id={`${slide.id}-body`}
                     value={slide.body}
-                    onChange={(event) => patch(slide.id, { body: event.target.value })}
+                    onChange={(body) => onPatch(slide.id, { body })}
                   />
                 </Field>
               </>
@@ -225,33 +266,33 @@ export function EditorSlides({ postId, slides, onChange, activeId, onFocus }: Ed
               <>
                 <Field>
                   <FieldLabel htmlFor={`${slide.id}-subhead`}>小標</FieldLabel>
-                  <Input
+                  <DraftInput
                     id={`${slide.id}-subhead`}
                     value={slide.subhead}
-                    onChange={(event) => patch(slide.id, { subhead: event.target.value })}
+                    onChange={(subhead) => onPatch(slide.id, { subhead })}
                   />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={`${slide.id}-headline`}>大標</FieldLabel>
-                  <Input
+                  <DraftInput
                     id={`${slide.id}-headline`}
                     value={slide.headline}
-                    onChange={(event) => patch(slide.id, { headline: event.target.value })}
+                    onChange={(headline) => onPatch(slide.id, { headline })}
                   />
                 </Field>
                 <Field>
                   <FieldTitle>互動數字（讚 / 留言 / 分享 / 收藏）</FieldTitle>
                   <div className="grid grid-cols-4 gap-2">
                     {slide.stats.map((stat, i) => (
-                      <Input
+                      <DraftInput
                         key={i}
                         className="font-mono tabular-nums"
                         aria-label={`互動數字 ${i + 1}`}
                         value={stat}
-                        onChange={(event) => {
+                        onChange={(next) => {
                           const stats = [...slide.stats] as typeof slide.stats;
-                          stats[i] = event.target.value;
-                          patch(slide.id, { stats });
+                          stats[i] = next;
+                          onPatch(slide.id, { stats });
                         }}
                       />
                     ))}
@@ -262,7 +303,7 @@ export function EditorSlides({ postId, slides, onChange, activeId, onFocus }: Ed
             <ImagePicker
               postId={postId}
               value={slide.imageUrl}
-              onChange={(imageUrl) => patch(slide.id, { imageUrl })}
+              onChange={(imageUrl) => onPatch(slide.id, { imageUrl })}
             />
           </FieldGroup>
         </Item>

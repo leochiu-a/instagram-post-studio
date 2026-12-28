@@ -59,6 +59,8 @@ function Divider() {
 
 interface SlideToolbarProps {
   ops: ReturnType<typeof slideOps>;
+  /** 改這一頁的欄位（見 post-store 的 patchSlide） */
+  onPatch: (id: string, changes: Partial<Slide>) => void;
   slide: Slide;
   index: number;
   count: number;
@@ -71,7 +73,7 @@ interface SlideToolbarProps {
  * 也是這一排：排序、加頁、刪除，再加上這張的圖。文字不在這裡，直接點畫布改。
  * 全部只放 icon，手機寬度下整條才塞得進一張卡片的寬。
  */
-export function SlideToolbar({ ops, slide, index, count, postId }: SlideToolbarProps) {
+export function SlideToolbar({ ops, onPatch, slide, index, count, postId }: SlideToolbarProps) {
   const file = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -79,7 +81,7 @@ export function SlideToolbar({ ops, slide, index, count, postId }: SlideToolbarP
     if (!picked) return;
     setUploading(true);
     try {
-      ops.patch(slide.id, { imageUrl: await uploadImage(picked, postId) });
+      onPatch(slide.id, { imageUrl: await uploadImage(picked, postId) });
     } catch (cause) {
       toast.error("上傳失敗", { description: (cause as Error).message || "換一張試試。" });
     } finally {
@@ -122,7 +124,7 @@ export function SlideToolbar({ ops, slide, index, count, postId }: SlideToolbarP
         {uploading ? <Spinner /> : <ImagePlusIcon />}
       </Tool>
       {slide.imageUrl && (
-        <Tool label="移除圖片" onClick={() => ops.patch(slide.id, { imageUrl: "" })}>
+        <Tool label="移除圖片" onClick={() => onPatch(slide.id, { imageUrl: "" })}>
           <ImageMinusIcon />
         </Tool>
       )}
