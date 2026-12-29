@@ -1,5 +1,6 @@
 // oxlint-disable react/no-array-index-key -- 這裡的 index 對應固定的版型欄位與逐行渲染，順序不會變
 import { Bookmark, Comment, CurvedArrow, Heart, Send, SwipeHand } from "./icons";
+import { PostImage } from "./post-image";
 import { RichText } from "./rich-text";
 import { SlideText } from "./slide-text";
 import { CANVAS, METRICS, PALETTES, type Palette } from "@/lib/theme";
@@ -28,7 +29,7 @@ function ImageSlot({
   height: number;
 }) {
   return (
-    <img
+    <PostImage
       src={url}
       alt=""
       style={{ position: "absolute", top, left, width, height, objectFit: "contain" }}
@@ -137,7 +138,7 @@ function CoverBody({
   return (
     <>
       {slide.imageUrl && (
-        <img
+        <PostImage
           src={slide.imageUrl}
           alt=""
           style={{
@@ -269,7 +270,7 @@ function ContentArea({
         </SlideText>
       </div>
       {slide.imageUrl && (
-        <img
+        <PostImage
           src={slide.imageUrl}
           alt=""
           style={{

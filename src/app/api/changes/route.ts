@@ -8,20 +8,23 @@ const SETTLE = 100;
 
 /** 檔案一有改動就告訴開著的網頁是哪個資料夾。連線由網頁決定什麼時候關 */
 export async function GET(request: Request) {
-  const paths = FOLDERS.map((folder) => join(process.cwd(), "content", folder));
-  await Promise.all(paths.map((path) => mkdir(path, { recursive: true })));
+  const folders = Object.entries(FOLDERS).map(([name, path]) => ({
+    name,
+    path: join(process.cwd(), path),
+  }));
+  await Promise.all(folders.map(({ path }) => mkdir(path, { recursive: true })));
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const encoder = new TextEncoder();
       const send = (text: string) => controller.enqueue(encoder.encode(text));
       const timers = new Map<string, ReturnType<typeof setTimeout>>();
-      const watchers = FOLDERS.map((folder, index) =>
-        watch(paths[index], () => {
-          clearTimeout(timers.get(folder));
+      const watchers = folders.map(({ name, path }) =>
+        watch(path, { recursive: true }, () => {
+          clearTimeout(timers.get(name));
           timers.set(
-            folder,
-            setTimeout(() => send(`data: ${folder}\n\n`), SETTLE),
+            name,
+            setTimeout(() => send(`data: ${name}\n\n`), SETTLE),
           );
         }),
       );

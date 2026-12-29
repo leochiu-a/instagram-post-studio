@@ -1,6 +1,10 @@
-/** content/ 底下會通知網頁的資料夾 */
-export const FOLDERS = ["posts", "threads"] as const;
-type Folder = (typeof FOLDERS)[number];
+/** 有改動會通知網頁的資料夾 */
+export const FOLDERS = {
+  posts: "content/posts",
+  threads: "content/threads",
+  images: "public/post-images",
+};
+type Folder = keyof typeof FOLDERS;
 
 const listeners = new Set<{ folder: Folder; listener: () => void }>();
 let source: EventSource | null = null;

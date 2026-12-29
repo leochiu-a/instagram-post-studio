@@ -3,6 +3,7 @@
 import { ImagePlusIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { PostImage } from "@/components/post-image";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -72,7 +73,11 @@ export function ImagePicker({ postId, value, onChange }: ImagePickerProps) {
         </Button>
         {value && (
           <>
-            <img src={value} alt="" className="ring-border size-8 rounded-sm object-cover ring-1" />
+            <PostImage
+              src={value}
+              alt=""
+              className="ring-border size-8 rounded-sm object-cover ring-1"
+            />
             <Button
               variant="ghost"
               size="icon-sm"

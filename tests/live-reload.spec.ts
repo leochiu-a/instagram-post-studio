@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "./posts";
 
@@ -40,4 +40,27 @@ test("自己改的字存檔之後不會被讀回來的版本換掉，之後別�
 
   await rewrite(post.id, (source) => source.replace("我改的", "別人改的"));
   await expect(title).toHaveValue(new RegExp(`別人改的 ${app.tag}`));
+});
+
+/** 只有尺寸不同的圖，換了沒有看寬度就知道 */
+const image = (width: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="100"></svg>`;
+
+test("圖片重新輸出，檔名沒變也會換成新的，存檔的網址不變", async ({ page, app }) => {
+  const folder = join(process.cwd(), "public/post-images", app.tag);
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, "a.svg"), image(300));
+  const url = `/post-images/${app.tag}/a.svg`;
+  const post = await app.seed({ draft: `# 封面\n\n![](${url})\n\n## 第一頁\n\n內文` });
+  await page.goto(`/post/${post.id}`);
+  const width = () =>
+    page
+      .locator(`img[src^="${url}"]`)
+      .first()
+      .evaluate((node: HTMLImageElement) => node.naturalWidth);
+  await expect.poll(width).toBe(300);
+
+  await writeFile(join(folder, "a.svg"), image(500));
+  await expect.poll(width).toBe(500);
+  expect(await readFile(file(post.id), "utf8")).toContain(`![](${url})`);
 });
