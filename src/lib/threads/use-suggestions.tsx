@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { request } from "@/lib/api-client";
 import type { SuggestionChanges } from "./suggestion-files";
@@ -16,19 +24,40 @@ const SuggestionsContext = createContext<{
   suggestions: Suggestion[] | null;
   error: string | null;
   update: UpdateSuggestion;
+  load: () => Promise<void>;
 } | null>(null);
 
 const SETTLED_MESSAGE = { done: "已複製，貼上就能送出", skipped: "已跳過" };
 
-/** 放在 Threads 各頁的外層：換頁之後按「復原」，改的還是同一份清單 */
+/** 放在最外層：切去別頁或貼文編輯器再回來，沒存到的草稿還在，「復原」改的也是同一份清單 */
 export function SuggestionsProvider({ children }: { children: ReactNode }) {
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    request<Suggestion[]>("/api/threads/suggestions").then(setSuggestions, (reason: Error) =>
-      setError(reason.message),
-    );
+  /** 每則還沒存到的修改。下一次存會一起帶，重試送的也永遠是最新的 */
+  const unsaved = useRef(new Map<string, Edits>());
+  /** 存成功幾次了 */
+  const saves = useRef(0);
+
+  /** 重新讀清單。還沒存到的修改疊回去；清單裡已經沒有那則的話，整則留著 */
+  const load = useCallback(async () => {
+    try {
+      let rows: Suggestion[];
+      let savesBefore: number;
+      // 讀到一半剛好存了東西，讀到的可能是存之前的，要再讀一次
+      do {
+        savesBefore = saves.current;
+        rows = await request<Suggestion[]>("/api/threads/suggestions");
+      } while (saves.current !== savesBefore);
+      const ids = new Set(rows.map(({ id }) => id));
+      setSuggestions((current) => [
+        ...rows.map((row) => ({ ...row, ...unsaved.current.get(row.id) })),
+        ...(current ?? []).filter(({ id }) => unsaved.current.has(id) && !ids.has(id)),
+      ]);
+      setError(null);
+    } catch (reason) {
+      setError((reason as Error).message);
+    }
   }, []);
 
   const apply = (id: string, changes: SuggestionChanges) =>
@@ -36,9 +65,6 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
       (current) =>
         current?.map((each) => (each.id === id ? { ...each, ...changes } : each)) ?? null,
     );
-
-  /** 每則還沒存到的修改。下一次存會一起帶，重試送的也永遠是最新的 */
-  const unsaved = useRef(new Map<string, Edits>());
 
   const update: UpdateSuggestion = async (id, { status, ...edits }) => {
     // 打的字先留在畫面上，存不進去也不會不見；處理完沒則要存進去才算
@@ -63,10 +89,15 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
       });
       return false;
     }
-    // 送出之後又改的還沒存到
-    if (unsaved.current.get(id) === sent) unsaved.current.delete(id);
-    toast.dismiss(errorToast);
+    saves.current += 1;
+    // 送出之後又改過的話，還沒存到的與失敗提示都留給那一次處理
+    if (unsaved.current.get(id) === sent) {
+      unsaved.current.delete(id);
+      toast.dismiss(errorToast);
+    }
     if (status) apply(id, { status });
+    // 換過頁的話，處理完的那則已經不在手上的清單裡，要讀回來
+    if (status === "open") void load();
     if (status === "done" || status === "skipped") {
       toast(SETTLED_MESSAGE[status], {
         action: { label: "復原", onClick: () => void update(id, { status: "open" }) },
@@ -77,12 +108,19 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
 
   const open = suggestions?.filter(({ status }) => status === "open") ?? null;
   return (
-    <SuggestionsContext value={{ suggestions: open, error, update }}>{children}</SuggestionsContext>
+    <SuggestionsContext value={{ suggestions: open, error, update, load }}>
+      {children}
+    </SuggestionsContext>
   );
 }
 
+/** 每次進到用它的頁面都重新讀：網站開著的時候，指令會放新的一批進來 */
 export function useSuggestions() {
   const context = useContext(SuggestionsContext);
   if (!context) throw new Error("useSuggestions 要放在 SuggestionsProvider 裡面");
+  const { load } = context;
+  useEffect(() => {
+    void load();
+  }, [load]);
   return context;
 }

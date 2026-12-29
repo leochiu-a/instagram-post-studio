@@ -1,11 +1,10 @@
 import { join } from "node:path";
-import { readList, withLock, writeList } from "./json-file";
+import { isCount, isPostId } from "./checks";
+import { readJson, withLock, writeJson } from "./json-file";
 import { CATEGORIES, type ThreadsPost } from "./types";
 
 /** 成效只留在本機：這個 repo 是公開的，整個 content/threads 都在 .gitignore 裡 */
 const POSTS_FILE = "content/threads/posts.json";
-
-const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 
 /** 收進來的一列哪些欄位不能用。空陣列就是沒問題 */
 function invalidFields(post: ThreadsPost, ids: Set<string>): string[] {
@@ -60,7 +59,7 @@ function merge(saved: ThreadsPost | undefined, row: SyncRow): ThreadsPost {
 export function createThreadsFiles(root: string) {
   const path = join(root, POSTS_FILE);
 
-  const list = () => readList<ThreadsPost>(path);
+  const list = () => readJson<ThreadsPost[]>(path, []);
 
   /**
    * 把這次收到的成效併進檔案，回傳存好的全部貼文（新的在前）。
@@ -72,8 +71,7 @@ export function createThreadsFiles(root: string) {
     withLock(path, async () => {
       const posts = new Map((await list()).map((post) => [post.id, post]));
       for (const row of rows) {
-        if (typeof row.id !== "string" || !/^[\w-]+$/.test(row.id))
-          throw new Error(`id 不對：${JSON.stringify(row.id)}`);
+        if (!isPostId(row.id)) throw new Error(`id 不對：${JSON.stringify(row.id)}`);
         posts.set(row.id, merge(posts.get(row.id), row));
       }
 
@@ -87,7 +85,7 @@ export function createThreadsFiles(root: string) {
       if (problems.length > 0) throw new Error(`這些貼文的欄位不對：\n${problems.join("\n")}`);
 
       const sorted = [...posts.values()].toSorted((a, b) => b.postedAt.localeCompare(a.postedAt));
-      await writeList(path, sorted);
+      await writeJson(path, sorted);
       return sorted;
     });
 

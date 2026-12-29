@@ -7,6 +7,7 @@ const PAGES = [
   ["Threads", "回文", "/threads"],
   ["Threads", "貼文排程", "/threads/posts"],
   ["Threads", "成效", "/threads/results"],
+  ["Threads", "同行", "/threads/peers"],
 ] as const;
 
 const menu = (page: Page) => page.getByRole("navigation", { name: "主選單" });

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 
-/** Threads 三頁共用的外框 */
+/** Threads 各頁共用的外框 */
 export function ThreadsMain({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
@@ -24,7 +24,7 @@ export function Section({
   hint,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   hint?: string;
   children: ReactNode;
 }) {

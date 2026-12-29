@@ -24,11 +24,13 @@ export async function openThreads(
     route.fulfill({ json: saved.filter(({ status }) => status === "open") }),
   );
   await page.route("**/api/threads/suggestions/*", async (route) => {
+    // 送出當下的設定，之後再改只影響下一次
+    const { failWith, delay = 0 } = options;
     const request = route.request();
     const id = new URL(request.url()).pathname.split("/").at(-1);
     changes.push([id, request.postDataJSON()]);
-    await new Promise((resolve) => setTimeout(resolve, options.delay ?? 0));
-    if (options.failWith) return route.fulfill({ status: 500, json: { error: options.failWith } });
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    if (failWith) return route.fulfill({ status: 500, json: { error: failWith } });
     saved = saved.map((each) => (each.id === id ? { ...each, ...request.postDataJSON() } : each));
     return route.fulfill({ json: {} });
   });

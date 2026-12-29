@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { parseJsonFile } from "../src/lib/threads/json-file";
 import { threadsFiles } from "../src/lib/threads/files";
 import { funnel } from "../src/lib/threads/review";
 import type { ThreadsPost } from "../src/lib/threads/types";
@@ -12,7 +12,7 @@ function profileRate(posts: ThreadsPost[]) {
 async function main() {
   const [snapshot] = process.argv.slice(2);
   if (!snapshot) throw new Error("用法：pnpm threads-sync <snapshot.json>");
-  const rows: unknown = JSON.parse(await readFile(snapshot, "utf8"));
+  const rows: unknown = await parseJsonFile(snapshot);
   if (!Array.isArray(rows)) throw new Error(`${snapshot} 要是一個 JSON 陣列`);
   const before = await threadsFiles.list();
   const posts = await threadsFiles.sync(rows);

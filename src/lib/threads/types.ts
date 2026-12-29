@@ -21,7 +21,8 @@ export interface ThreadsPost {
   follows: number | null;
 }
 
-export const threadsUrl = (id: string) => `https://www.threads.com/@leo.web.dev/post/${id}`;
+export const threadsUrl = (id: string, handle = "leo.web.dev") =>
+  `https://www.threads.com/@${handle}/post/${id}`;
 
 /** 一則回文或貼文的建議。由使用者自己送出，這裡只記他處理了沒 */
 export interface Suggestion {
@@ -41,4 +42,28 @@ export interface Suggestion {
   /** 打算什麼時候發，本機時間 `2026-12-30T12:00`。只有貼文會排，沒有就是還沒排 */
   publishAt?: string;
   status: "open" | "done" | "skipped";
+}
+
+/** 主題相近、值得學的帳號 */
+export interface Peer {
+  /** 沒有 @ */
+  handle: string;
+  followers: number;
+  /** 個人頁沒顯示就是 null，不是 0 */
+  recentViews: number | null;
+  /** 他們怎麼發文 */
+  does: string;
+  /** 使用者可以怎麼學 */
+  learn: string;
+  posts: { id: string; text: string; likes: number; why: string }[];
+}
+
+/** 最近一次看同行的結果。每次更新整份換掉 */
+export interface PeerReview {
+  /** `2026-12-29` */
+  checkedOn: string;
+  /** 使用者跟他們差在哪，以及怎麼補 */
+  gaps: { title: string; detail: string }[];
+  /** 最值得學的在前 */
+  peers: Peer[];
 }

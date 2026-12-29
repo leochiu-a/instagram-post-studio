@@ -7,6 +7,7 @@ import {
   LayoutGridIcon,
   MenuIcon,
   MessageCircleReplyIcon,
+  UsersIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,6 +29,7 @@ const GROUPS = [
       { href: "/threads", name: "回文", Icon: MessageCircleReplyIcon },
       { href: "/threads/posts", name: "貼文排程", Icon: CalendarClockIcon },
       { href: "/threads/results", name: "成效", Icon: ChartNoAxesColumnIcon },
+      { href: "/threads/peers", name: "同行", Icon: UsersIcon },
     ],
   },
 ] as const;

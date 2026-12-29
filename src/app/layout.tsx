@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono, Noto_Sans_TC } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SuggestionsProvider } from "@/lib/threads/use-suggestions";
 import "./globals.css";
 
 /** 介面正文：grotesk，數字與英文都走它 */
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivo.variable} ${jetbrainsMono.variable} ${slideFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {children}
+        <SuggestionsProvider>{children}</SuggestionsProvider>
         <Toaster position="bottom-right" />
       </body>
     </html>

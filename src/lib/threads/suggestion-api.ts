@@ -1,9 +1,6 @@
 import { badRequest, readJson, respond } from "../post-api";
-import {
-  type createSuggestionFiles,
-  isPublishAt,
-  type SuggestionChanges,
-} from "./suggestion-files";
+import { isLocalTime } from "./checks";
+import type { createSuggestionFiles, SuggestionChanges } from "./suggestion-files";
 
 type Files = ReturnType<typeof createSuggestionFiles>;
 
@@ -20,7 +17,7 @@ function asChanges({ status, draft, publishAt }: Record<string, unknown>): Sugge
     changes.draft = draft;
   }
   if (publishAt !== undefined) {
-    if (typeof publishAt !== "string" || (publishAt !== "" && !isPublishAt(publishAt)))
+    if (typeof publishAt !== "string" || (publishAt !== "" && !isLocalTime(publishAt)))
       badRequest("publishAt 要像 2026-12-30T12:00");
     changes.publishAt = publishAt;
   }

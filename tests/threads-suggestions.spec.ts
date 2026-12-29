@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, open, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -95,20 +95,45 @@ test("改到一半的回文，新的一批有沒有帶到都留著", async () =>
 });
 
 test("指令和網站同時寫，兩邊的都留著", async () => {
-  const { suggest, files, root } = await workspace();
-  const ids = Array.from({ length: 20 }, (_, index) => `post-${index}`);
+  const { suggest, files } = await workspace();
+  const ids = Array.from({ length: 60 }, (_, index) => `post-${index}`);
   await suggest(ids.map((id) => ({ id, draft: "原本的" })));
 
-  // 指令和網站是兩個程式，各有各的 store
-  const other = createSuggestionFiles(root);
-  await Promise.all([
-    ...ids.map((id, index) => (index % 2 ? files : other).update(id, { draft: `${id} 改過` })),
-    other.add([{ id: "added", draft: "新加的" }]),
-  ]);
+  // 真的另外開一個程式跑指令，網站這邊一直改到它跑完
+  const finished = new AbortController();
+  const command = suggest([{ id: "added", draft: "新加的" }]).finally(() => finished.abort());
+  let round = 0;
+  const site = (async () => {
+    while (!finished.signal.aborted) {
+      round += 1;
+      await Promise.all(ids.map((id) => files.update(id, { draft: `第 ${round} 次改` })));
+    }
+  })();
+  await Promise.all([command, site]);
+
   expect((await files.list()).map(({ draft }) => draft)).toEqual([
-    ...ids.map((id) => `${id} 改過`),
+    ...ids.map(() => `第 ${round} 次改`),
     "新加的",
   ]);
+});
+
+test("存檔是整個換掉，正在讀的人讀到的還是完整的舊內容", async () => {
+  const { suggest, update, root } = await workspace();
+  await suggest([POST]);
+  const reading = await open(join(root, "content/threads/suggestions.json"));
+  await update(POST.id, { draft: "改過" });
+  expect(JSON.parse(await reading.readFile("utf8"))).toMatchObject([{ draft: POST.draft }]);
+  await reading.close();
+});
+
+test("上次寫到一半就中斷，會說要刪掉哪個檔案", async () => {
+  const { suggest, update, root } = await workspace();
+  await suggest([POST]);
+  await writeFile(join(root, "content/threads/suggestions.json.lock"), "");
+
+  const response = await update(POST.id, { draft: "改過" });
+  expect(response.status).toBe(503);
+  expect((await response.json()).error).toContain("suggestions.json.lock");
 });
 
 test("剛好 500 字放得進去，也標得成處理過", async () => {

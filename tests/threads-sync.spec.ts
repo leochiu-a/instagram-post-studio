@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
+import { createThreadsFiles } from "../src/lib/threads/files";
 
 const run = promisify(execFile);
 const SCRIPT = join(process.cwd(), "scripts/threads-sync.ts");
@@ -13,7 +14,7 @@ const SANDWORM = {
   id: "Sandworm_1",
   text: "想做個可以操縱沙蟲的遊戲",
   postedAt: "2026-12-27T03:59:00.000Z",
-  category: "自製作品",
+  category: "自製作品" as const,
   views: 1000,
   profileViews: 200,
   follows: 50,
@@ -25,6 +26,7 @@ const SAVED = { ...SANDWORM, viewsWhenMeasured: 1000 };
 async function workspace() {
   const root = await mkdtemp(join(tmpdir(), "threads-sync-"));
   return {
+    root,
     sync: async (rows: unknown) => {
       await writeFile(join(root, "snapshot.json"), JSON.stringify(rows));
       return run(TSX, [SCRIPT, "snapshot.json"], { cwd: root });
@@ -121,6 +123,13 @@ test("後續文標錯了，用 null 清得掉", async () => {
   await sync([{ id: "other", followUpOf: null }]);
 
   expect((await saved()).find((post) => post.id === "other")).not.toHaveProperty("followUpOf");
+});
+
+test("兩批同時更新，兩批都留著", async () => {
+  const { root, saved } = await workspace();
+  const ids = Array.from({ length: 20 }, (_, index) => `post-${index}`);
+  await Promise.all(ids.map((id) => createThreadsFiles(root).sync([{ ...SANDWORM, id }])));
+  expect((await saved()).map(({ id }) => id).toSorted()).toEqual(ids.toSorted());
 });
 
 test("只改分類或後續文，成效不動", async () => {

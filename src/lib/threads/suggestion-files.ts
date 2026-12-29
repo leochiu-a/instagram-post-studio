@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { StoreError } from "../post-files";
-import { formatAt } from "../schedule";
+import { isLocalTime, isPostId, isText } from "./checks";
 import { draftProblem, MAX_LENGTH } from "./draft";
-import { readList, withLock, writeList } from "./json-file";
+import { readJson, withLock, writeJson } from "./json-file";
 import type { Suggestion } from "./types";
 
 /** 跟成效一樣只留在本機，整個 content/threads 都在 .gitignore 裡 */
@@ -11,24 +11,18 @@ const SUGGESTIONS_FILE = "content/threads/suggestions.json";
 /** 頁面會直接打開這個網址，所以只收 Threads 的貼文 */
 const POST_URL = /^https:\/\/www\.threads\.com\/@[\w.]+\/post\/([\w-]+)$/;
 
-const isText = (value: unknown): value is string =>
-  typeof value === "string" && value.trim() !== "";
-
-/** 轉成時間再寫回來要一樣：格式不對、02-30 這種不存在的日期都會不一樣 */
-export const isPublishAt = (value: string) => formatAt(new Date(value)).replace(" ", "T") === value;
-
 /** 收進來的一列。回文的 id 就是對方貼文的 id，不用另外帶 */
 type SuggestionInput = Partial<Omit<Suggestion, "status">>;
 
 function parse({ id: givenId, replyTo, note, draft, publishAt }: SuggestionInput): Suggestion {
   const id = replyTo ? POST_URL.exec(replyTo.url)?.[1] : givenId;
   const invalid: string[] = [];
-  if (!isText(id) || !/^[\w-]+$/.test(id))
+  if (!isPostId(id))
     invalid.push(replyTo ? "url（要是 Threads 貼文的網址）" : "id（英數、- 或 _）");
   if (replyTo && !isText(replyTo.text)) invalid.push("text");
   if ((replyTo || note !== undefined) && !isText(note)) invalid.push("note");
   if (!isText(draft) || draft.length > MAX_LENGTH) invalid.push(`draft（1～${MAX_LENGTH} 字）`);
-  if (publishAt !== undefined && !isPublishAt(publishAt))
+  if (publishAt !== undefined && !isLocalTime(publishAt))
     invalid.push("publishAt（要像 2026-12-30T12:00）");
   if (invalid.length > 0)
     throw new Error(`${replyTo?.url ?? givenId ?? "沒有 id 的貼文"}：${invalid.join("、")} 不對`);
@@ -52,7 +46,7 @@ export type SuggestionChanges = Partial<Pick<Suggestion, "status" | "draft" | "p
 
 export function createSuggestionFiles(root: string) {
   const path = join(root, SUGGESTIONS_FILE);
-  const readAll = () => readList<Suggestion>(path);
+  const readAll = () => readJson<Suggestion[]>(path, []);
 
   /** 還沒處理的 */
   const list = async () => (await readAll()).filter(({ status }) => status === "open");
@@ -76,7 +70,7 @@ export function createSuggestionFiles(root: string) {
       const kept = saved.filter(
         ({ replyTo, status, edited }) => !(hasReplies && replyTo && status === "open" && !edited),
       );
-      await writeList(path, [
+      await writeJson(path, [
         ...kept,
         // 還沒處理的回文照新的順序排，內容用存著的那份
         ...batch.map((row) => savedById.get(row.id) ?? row).filter((row) => !kept.includes(row)),
@@ -98,7 +92,7 @@ export function createSuggestionFiles(root: string) {
       const problem = next.status === "done" ? draftProblem(next.draft) : null;
       if (problem) throw new StoreError(problem, 400);
 
-      await writeList(
+      await writeJson(
         path,
         suggestions.map((each) => (each === current ? next : each)),
       );
