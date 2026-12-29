@@ -23,7 +23,7 @@ const slideFont = Noto_Sans_TC({
 });
 
 export const metadata: Metadata = {
-  title: "IG Post Studio",
+  title: "Post Studio",
   description: "把 Canva 版型搬進瀏覽器，輸入內容就能匯出 1080×1350 的 Instagram 貼文。",
 };
 

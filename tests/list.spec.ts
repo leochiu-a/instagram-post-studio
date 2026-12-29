@@ -8,6 +8,8 @@ test("清單列出貼文，點進去才是編輯器", async ({ page, app }) => {
   await expect(page).toHaveURL(`/post/${post.id}`);
   await expect(page.getByLabel("貼文名稱")).toHaveValue(post.title);
   await expect(page.locator(`[data-slide-id="${post.slides[0].id}"]`)).toBeVisible();
+  // 編輯器左邊有自己的面板切換，不放主選單
+  await expect(page.getByRole("navigation", { name: "主選單" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "貼文清單" }).click();
   await expect(page).toHaveURL("/");

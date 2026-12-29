@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeftIcon, PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
-import Link from "next/link";
+import { PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReelStage } from "./reel-stage";
+import { BackLink } from "@/components/back-link";
 import { Button } from "@/components/ui/button";
 import type { Timeline } from "@/lib/reel/timeline";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -109,13 +109,7 @@ function PreviewView({ reel, initialTheme }: { reel: ReelDefinition; initialThem
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex h-14 shrink-0 items-center gap-3 px-3">
-        <Link
-          href="/"
-          className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-100 outline-none focus-visible:ring-3"
-        >
-          <ArrowLeftIcon className="size-4" />
-          <span className="hidden sm:inline">貼文清單</span>
-        </Link>
+        <BackLink href="/reels">Reels</BackLink>
         <h1 className="min-w-0 truncate text-sm font-medium">{reel.title}</h1>
         <p className="text-muted-foreground ml-auto hidden font-mono text-[0.7rem] tracking-wider tabular-nums sm:block">
           1080×1920 · {reel.duration}s · pnpm reel {reel.id} --theme {theme}

@@ -1,6 +1,6 @@
 ---
 name: ig-post
-description: 產出 IG Post Studio 吃得下、而且不會溢出被裁字的貼文 Markdown，含把文章改寫成逐張文案、留好奇缺口導流、配圖建議。當使用者要生成一篇 IG 貼文、把文章或技術筆記改成貼文，或既有的貼文 Markdown 需要量過溢出、重新分頁時使用。觸發詞：IG 貼文、IG post、輪播、carousel、slide 文案、貼文文案、把文章改成貼文、導流貼文。
+description: 產出 Post Studio 吃得下、而且不會溢出被裁字的貼文 Markdown，含把文章改寫成逐張文案、留好奇缺口導流、配圖建議。當使用者要生成一篇 IG 貼文、把文章或技術筆記改成貼文，或既有的貼文 Markdown 需要量過溢出、重新分頁時使用。觸發詞：IG 貼文、IG post、輪播、carousel、slide 文案、貼文文案、把文章改成貼文、導流貼文。
 ---
 
 # IG 貼文 Markdown

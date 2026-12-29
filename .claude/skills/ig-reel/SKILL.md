@@ -1,6 +1,6 @@
 ---
 name: ig-reel
-description: 在 IG Post Studio 裡做一支 1080×1920 的 Reels 短片（React 場景 + 關鍵影格時間軸 + 合成配樂），並輸出成 MP4。當使用者要做 reels、短影音、IG 影片、把一個技術主題或既有貼文做成影片，或要修改、重新輸出既有的 reel 時使用。觸發詞：reels、reel、短片、短影音、IG 影片、做成影片、輸出影片。
+description: 在 Post Studio 裡做一支 1080×1920 的 Reels 短片（React 場景 + 關鍵影格時間軸 + 合成配樂），並輸出成 MP4。當使用者要做 reels、短影音、IG 影片、把一個技術主題或既有貼文做成影片，或要修改、重新輸出既有的 reel 時使用。觸發詞：reels、reel、短片、短影音、IG 影片、做成影片、輸出影片。
 ---
 
 # IG Reel
@@ -44,8 +44,8 @@ export const cssHas: ReelDefinition = {
   tag: ":has()", // 膠囊右邊的主題；帳號（handle）在頁首最右邊
   theme: "dark", // 預設配色，照 docs/content-plan.md 的主題選；預覽頁可以切、輸出時 --theme 覆寫
   duration: 35, // 秒，必須是 2.5 的倍數（見〈配樂〉）
-  poster: 15, // 首頁縮圖停在哪一秒：挑「結果」那一幕，不要挑開場
-  Cover, // 選填：發 Reels 時另外上傳的封面，也是首頁縮圖（見〈封面〉）
+  poster: 15, // 清單縮圖停在哪一秒：挑「結果」那一幕，不要挑開場
+  Cover, // 選填：發 Reels 時另外上傳的封面，也是清單縮圖（見〈封面〉）
   Scene,
   build,
   music: { drop: 12.5, cues: [...] },

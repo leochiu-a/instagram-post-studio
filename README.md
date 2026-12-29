@@ -1,4 +1,4 @@
-# IG Post Studio
+# Post Studio
 
 把 Canva 上的 Instagram 貼文版型搬進瀏覽器：貼一份 Markdown，就能匯出 1080×1350 的 PNG。
 
@@ -136,9 +136,30 @@ pnpm publish-ig <slug> --at 18:00  # 現在看預覽、輸入 y，等到 18:00 �
 
 Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。
 
+## Threads
+
+左側選單的 Threads 有三頁：
+
+- **回文** `/threads`：可以回的貼文和自己貼文底下的留言。挑一則點開，改好草稿按「複製並打開」自己貼上，或是跳過。
+- **貼文排程** `/threads/posts`：寫好的貼文照時間排，時間到了會標出來。不會自動發。
+- **成效** `/threads/results`：每篇帶來多少瀏覽、檔案點擊與追蹤，以及哪幾篇爆了還沒寫後續。
+
+跟 Claude 說「幫我找可以回的 Threads」或「下一篇 Threads 寫什麼」就會準備好，流程在
+[`threads-growth` skill](.claude/skills/threads-growth/SKILL.md)。
+
+Threads 的 API 沒有單篇的追蹤數，所以數字是請 Claude 從洞察頁讀的：說「更新 Threads 成效」。
+
+```bash
+pnpm threads-suggest <today.json>   # 換一批回文建議、加進貼文排程，處理過的不會再出現
+pnpm threads-sync <snapshot.json>   # 併進收來的一批成效，並印出檔案點擊率的變化
+```
+
+洞察頁大約 12 天後就不再顯示檔案點擊與追蹤，那時會沿用上次收到的值，點擊率也用當時的瀏覽數算。
+建議、排程與成效都在 `content/threads/`，只留在本機、不進版控。
+
 ## Reels
 
-除了 1080×1350 的貼文，也能做 1080×1920 的 Reels 短片。首頁下方的 REELS 區塊列出所有影片，
+除了 1080×1350 的貼文，也能做 1080×1920 的 Reels 短片。左側選單的 Reels（`/reels`）列出所有影片，
 點進去是可以播放、拖時間軸、換配色的預覽（`/reel/<id>`）。
 
 ```bash

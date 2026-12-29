@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeftIcon,
   FileArchiveIcon,
   FileTextIcon,
   LayersIcon,
@@ -11,6 +10,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { BackLink } from "@/components/back-link";
 import { EditorMarkdown } from "@/components/editor-markdown";
 import { EditorPublication } from "@/components/editor-publication";
 import { AddSlideButtons, EditorSlides, slideOps } from "@/components/editor-slides";
@@ -207,18 +207,9 @@ export function PostEditor({ postId }: { postId: string }) {
         配色切換不在這裡 —— 它改的是版型內容，屬於側邊欄的設定，不是全域動作。
       */}
       <header className="flex h-14 shrink-0 items-center gap-2 px-3">
-        {/*
-          用原生的 a 而不是 Button render={<Link/>}：base-ui 的 Button 會把
-          role 蓋成 button，導覽用的東西就不再被當成連結（新分頁開、朗讀都會走樣）。
-          樣式自己補到跟 ghost 按鈕一致就好。
-        */}
-        <Link
-          href="/"
-          className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-100 outline-none focus-visible:ring-3"
-        >
-          <ArrowLeftIcon className="size-4" />
+        <BackLink href="/">
           <span className="hidden sm:inline">貼文清單</span>
-        </Link>
+        </BackLink>
 
         <Separator orientation="vertical" className="hidden h-5 sm:block" />
 

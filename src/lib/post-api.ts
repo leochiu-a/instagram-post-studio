@@ -8,7 +8,7 @@ import { type Post, type Slide, THEME_NAMES } from "./types";
  */
 type Files = ReturnType<typeof createPostFiles>;
 
-async function respond(handler: () => Promise<Response>): Promise<Response> {
+export async function respond(handler: () => Promise<Response>): Promise<Response> {
   try {
     return await handler();
   } catch (error) {
@@ -19,11 +19,11 @@ async function respond(handler: () => Promise<Response>): Promise<Response> {
   }
 }
 
-function badRequest(message: string): never {
+export function badRequest(message: string): never {
   throw new StoreError(message, 400);
 }
 
-async function readJson(request: Request): Promise<Record<string, unknown>> {
+export async function readJson(request: Request): Promise<Record<string, unknown>> {
   const body = await request.json().catch(() => null);
   if (typeof body !== "object" || body === null) badRequest("body 要是一個 JSON 物件");
   return body as Record<string, unknown>;

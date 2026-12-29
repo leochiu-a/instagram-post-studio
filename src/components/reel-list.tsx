@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback } from "react";
+import { ListHeader } from "./list-header";
 import { ReelStage } from "./reel-stage";
 import type { Timeline } from "@/lib/reel/timeline";
 import type { ReelDefinition } from "@/lib/reel/types";
@@ -29,10 +30,8 @@ function Poster({ reel }: { reel: ReelDefinition }) {
 
 export function ReelList() {
   return (
-    <section className="flex flex-col">
-      <h2 className="text-muted-foreground px-4 pt-8 pb-3 font-mono text-[0.7rem] tracking-wider tabular-nums">
-        REELS · 1080×1920 · MP4
-      </h2>
+    <div className="flex flex-col">
+      <ListHeader title="Reels" spec="1080×1920 · MP4" />
       <ul className="grid grid-cols-3 gap-0.5 p-0.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
         {REELS.map((reel) => (
           <li key={reel.id} className="group relative">
@@ -55,6 +54,6 @@ export function ReelList() {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

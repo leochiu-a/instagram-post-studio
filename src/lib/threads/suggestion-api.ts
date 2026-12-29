@@ -1,0 +1,38 @@
+import { badRequest, readJson, respond } from "../post-api";
+import {
+  type createSuggestionFiles,
+  isPublishAt,
+  type SuggestionChanges,
+} from "./suggestion-files";
+
+type Files = ReturnType<typeof createSuggestionFiles>;
+
+/** 有改的欄位。沒帶的就是沒改，不認得的丟掉 */
+function asChanges({ status, draft, publishAt }: Record<string, unknown>): SuggestionChanges {
+  const changes: SuggestionChanges = {};
+  if (status !== undefined) {
+    if (status !== "open" && status !== "done" && status !== "skipped")
+      badRequest("status 要是 open、done 或 skipped");
+    changes.status = status;
+  }
+  if (draft !== undefined) {
+    if (typeof draft !== "string") badRequest("draft 要是字串");
+    changes.draft = draft;
+  }
+  if (publishAt !== undefined) {
+    if (typeof publishAt !== "string" || (publishAt !== "" && !isPublishAt(publishAt)))
+      badRequest("publishAt 要像 2026-12-30T12:00");
+    changes.publishAt = publishAt;
+  }
+  return changes;
+}
+
+export function listSuggestions(files: Files): Promise<Response> {
+  return respond(async () => Response.json(await files.list()));
+}
+
+export function updateSuggestion(id: string, request: Request, files: Files): Promise<Response> {
+  return respond(async () =>
+    Response.json(await files.update(id, asChanges(await readJson(request)))),
+  );
+}

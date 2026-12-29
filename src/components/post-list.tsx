@@ -4,7 +4,7 @@ import { LayersIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ReelList } from "./reel-list";
+import { ListHeader } from "./list-header";
 import { SlideCard } from "./slide-card";
 import {
   AlertDialog,
@@ -96,19 +96,12 @@ export function PostList() {
 
   return (
     <div className="flex min-h-full flex-col">
-      {/* 跟編輯頁同一條 h-14 應用列：滿版、貼齊視窗兩端，主要動作在最右 */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 px-4">
-        <div className="flex min-w-0 items-baseline gap-3">
-          <h1 className="text-base font-semibold tracking-tight">IG Post Studio</h1>
-          <p className="text-muted-foreground hidden font-mono text-[0.7rem] tracking-wider tabular-nums sm:block">
-            1080×1350 · PNG / ZIP
-          </p>
-        </div>
-        <Button size="sm" className="shrink-0" onClick={() => open(addPost())}>
+      <ListHeader title="貼文" spec="1080×1350 · PNG / ZIP">
+        <Button size="sm" onClick={() => open(addPost())}>
           <PlusIcon data-icon="inline-start" />
           新增貼文
         </Button>
-      </header>
+      </ListHeader>
 
       {!hydrated ? (
         /* 貼文在 content/posts，第一次讀完之前不能顯示「還沒有貼文」—— 那是誤報 */
@@ -198,8 +191,6 @@ export function PostList() {
           ))}
         </ul>
       )}
-
-      <ReelList />
 
       <AlertDialog
         open={pending !== null}

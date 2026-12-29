@@ -59,3 +59,7 @@ next-env.d.ts
 !.claude/skills/ig-post/
 !.claude/skills/ig-reel/
 !.claude/skills/ig-diagram/
+!.claude/skills/threads-growth/
+
+# Threads 的成效與草稿：repo 是公開的，只留在本機
+/content/threads/
