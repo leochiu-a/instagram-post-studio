@@ -86,8 +86,14 @@ export async function publishPost(options: PublishOptions): Promise<void> {
   }
   if (options.at) {
     if (options.at.getTime() <= Date.now()) throw new Error("確認時已經超過指定的時間，沒有發布");
+    // 清單上看得到這篇排了什麼時候
+    await files.updateMeta(slug, { scheduled: options.at.toISOString() });
     log(`將在 ${formatAt(options.at)} 發布，終端機開著別關，Ctrl+C 取消`);
-    await waitUntil(options.at, signal);
+    await waitUntil(options.at, signal).catch(async (reason: Error) => {
+      // 取消了就不會在那時候發，換回原本填的
+      await files.updateMeta(slug, { scheduled: meta.scheduled });
+      throw reason;
+    });
     // 等的這段時間可能已經用別的方式發過，或改了內容：只發使用者看過的那一版
     const latest = (await files.read(slug)).meta;
     checkMeta(latest);

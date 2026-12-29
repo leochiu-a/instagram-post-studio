@@ -19,6 +19,7 @@ caption: |-
 comment: |-
   完整文章：https://leochiu.com/blog/popover-vs-dialog
 aiGenerated: true
+scheduled: "2026-12-30T10:00:00.000Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"

@@ -131,7 +131,8 @@ pnpm publish-ig <slug> --at 18:00  # 現在看預覽、輸入 y，等到 18:00 �
 要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
 [`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`（也可以在編輯器的「發布」面板改），`comment` 會在發布後
 自動補成第一則留言；`aiGenerated: true` 會向 Instagram 標示有 AI 生成的圖；`instagram` 與 `published` 是發布後
-自動寫回的網址與時間，手動發的就在「發布」面板自己填；任一個有值就不會再發一次，清單上也會標成「已發布」。
+自動寫回的網址與時間；`scheduled` 是預計發布的時間，標在清單的封面上，可以在「發布」面板填，用 `--at` 也會寫進去，
+只有 `--at` 會真的定時發。手動發的就在「發布」面板自己填；任一個有值就不會再發一次，清單上也會標成「已發布」。
 指令發完之後，已經開著的 studio 要重新整理才看得到。
 
 Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。

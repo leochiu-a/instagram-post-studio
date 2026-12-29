@@ -26,6 +26,8 @@ export interface PostFileMeta {
    * media:<貼文 id>。只要有值，publish-ig 就會擋下來，不會重複發布
    */
   instagram: string;
+  /** 預計什麼時候發（ISO）。在 studio 自己填，publish-ig --at 也會寫。到時間不會自動發 */
+  scheduled: string;
   /** 發布時間（ISO）。publish-ig 發完自動寫，手動發的在 studio 自己填 */
   published: string;
 }
@@ -43,6 +45,7 @@ export const emptyMeta = (created: string): PostFileMeta => ({
   comment: "",
   aiGenerated: false,
   instagram: "",
+  scheduled: "",
   published: "",
 });
 
@@ -113,6 +116,7 @@ export function parsePostFile(id: string, source: string): PostEntry {
       comment: text(meta.comment).trimEnd(),
       aiGenerated: meta.aiGenerated === true,
       instagram: text(meta.instagram),
+      scheduled: text(meta.scheduled),
       published: text(meta.published),
     },
   };
@@ -131,6 +135,7 @@ export function serializePostFile(post: Post, meta: PostFileMeta): string {
       ...(meta.comment && { comment: block(meta.comment) }),
       ...(meta.aiGenerated && { aiGenerated: true }),
       ...(meta.instagram && { instagram: meta.instagram }),
+      ...(meta.scheduled && { scheduled: meta.scheduled }),
       ...(meta.published && { published: meta.published }),
       ...(cta && {
         cta: {

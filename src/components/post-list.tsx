@@ -29,7 +29,13 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { SAMPLE } from "@/lib/markdown";
 import { useHydrated, usePostList } from "@/lib/post-store";
-import { PUBLISH_LABEL, publishState, toLocalInput } from "@/lib/publication";
+import {
+  formatDay,
+  formatDayTime,
+  PUBLISH_LABEL,
+  publishState,
+  toLocalInput,
+} from "@/lib/publication";
 import { CANVAS } from "@/lib/theme";
 import { useFitScale } from "@/lib/use-fit-scale";
 import { cn } from "@/lib/utils";
@@ -63,18 +69,26 @@ function Cover({ post }: { post: Post }) {
   );
 }
 
-/** 封面右上角的發布標示。還沒發的不標，格線上才一眼看得出哪些發了 */
+/** 給報讀器的狀態。封面上只看得到日期，這裡連時間一起講 */
+function stateLabel(meta: PostFileMeta) {
+  const state = publishState(meta);
+  return state === "draft" && meta.scheduled
+    ? `預計 ${formatDayTime(meta.scheduled)} 發布`
+    : PUBLISH_LABEL[state];
+}
+
+/** 封面右上角的發布標示：發了沒、預計哪天發。還沒排的不標，格線上才一眼看得出差別 */
 function PublishBadge({ meta }: { meta: PostFileMeta }) {
   const state = publishState(meta);
-  if (state === "draft") return null;
+  if (state === "draft" && !meta.scheduled) return null;
   return (
     <span
       className={cn(
         "rounded px-1.5 py-0.5 text-[0.65rem] font-medium text-white",
-        state === "published" ? "bg-emerald-700" : "bg-amber-700",
+        { published: "bg-emerald-700", pending: "bg-amber-700", draft: "bg-blue-700" }[state],
       )}
     >
-      {PUBLISH_LABEL[state]}
+      {state === "draft" ? formatDay(meta.scheduled) : PUBLISH_LABEL[state]}
     </span>
   );
 }
@@ -148,13 +162,13 @@ export function PostList() {
             <li key={post.id} className="group relative">
               <Link
                 href={`/post/${post.id}`}
-                aria-label={`開啟「${post.title}」（${PUBLISH_LABEL[publishState(meta)]}）`}
+                aria-label={`開啟「${post.title}」（${stateLabel(meta)}）`}
                 className="focus-visible:ring-ring/50 rounded-xs relative block overflow-hidden outline-none focus-visible:z-10 focus-visible:ring-3"
               >
                 <Cover post={post} />
 
                 {/* IG 用一個疊圖示標示多圖貼文，這裡直接把頁數寫出來 */}
-                <div className="pointer-events-none absolute top-1.5 right-1.5 flex gap-1">
+                <div className="pointer-events-none absolute top-1.5 right-1.5 left-9 flex flex-wrap justify-end gap-1">
                   <PublishBadge meta={meta} />
                   <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-[0.65rem] text-white tabular-nums backdrop-blur-sm">
                     {String(post.slides.length).padStart(2, "0")}
@@ -170,6 +184,11 @@ export function PostList() {
                   <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
                     {post.theme.toUpperCase()} · {post.handle}
                   </p>
+                  {publishState(meta) === "draft" && meta.scheduled && (
+                    <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
+                      預計 {toLocalInput(meta.scheduled).replace("T", " ")}
+                    </p>
+                  )}
                   {meta.published && (
                     <p className="truncate font-mono text-[0.65rem] tracking-wide text-white/70 tabular-nums">
                       發布 {toLocalInput(meta.published).replace("T", " ")}

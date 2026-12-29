@@ -46,6 +46,7 @@ cta:
 `pnpm publish-ig <slug> --dry-run` 看預覽；拿掉 `--dry-run` 是真的公開發布，
 只有使用者自己能按。圖裡有 AI 生成的就加 `aiGenerated: true`，發布時會向 Instagram
 標示。`instagram` 與 `published` 是發布後自動寫的（手動發的由使用者在 studio 填），不要自己加。
+`scheduled` 是預計發布的時間（ISO），標在清單封面上；使用者說了哪天發才寫，不要自己猜。
 
 ### 已發布的貼文改 caption
 

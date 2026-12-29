@@ -6,16 +6,9 @@ import { NothingYet, ThreadsMain } from "@/components/threads-parts";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatDayTime } from "@/lib/publication";
 import type { Suggestion } from "@/lib/threads/types";
 import { type UpdateSuggestion, useSuggestions } from "@/lib/threads/use-suggestions";
-
-const WEEKDAYS = "日一二三四五六";
-
-/** `12/30 週三 12:00` */
-function formatTime(publishAt: string) {
-  const date = new Date(publishAt);
-  return `${date.getMonth() + 1}/${date.getDate()} 週${WEEKDAYS[date.getDay()]} ${publishAt.slice(11)}`;
-}
 
 /** 現在幾點，每半分鐘更新：頁面會一直開著等時間到 */
 function useNow() {
@@ -79,7 +72,7 @@ export function ThreadsPosts() {
               suggestion={post}
               label={
                 <span className="flex items-center gap-2 tabular-nums">
-                  {post.publishAt ? formatTime(post.publishAt) : "還沒排時間"}
+                  {post.publishAt ? formatDayTime(post.publishAt) : "還沒排時間"}
                   {post.publishAt && new Date(post.publishAt) <= now && <Badge>時間到了</Badge>}
                 </span>
               }

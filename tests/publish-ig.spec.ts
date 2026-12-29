@@ -384,6 +384,19 @@ test("等待中按 Ctrl+C：取消，什麼都沒上傳，檔案不變", async (
   expect(await readFile(postPath(slug), "utf8")).toBe(before);
 });
 
+test("等待期間清單看得到排了什麼時候，取消就換回原本填的", async ({ slug, publish }) => {
+  const planned = "2027-03-03T10:00:00.000Z";
+  await files.updateMeta(slug, { scheduled: planned });
+  const at = new Date(Date.now() + 60_000);
+  const interrupt = new AbortController();
+  const { running, waiting } = startWaiting(publish, { at, signal: interrupt.signal });
+  await waiting();
+  expect((await metaOf(slug)).scheduled).toBe(at.toISOString());
+  interrupt.abort(new Error("已中斷"));
+  await running;
+  expect((await metaOf(slug)).scheduled).toBe(planned);
+});
+
 test("等待期間已經用別的方式發過，時間到就停下不重發", async ({ ig, slug, publish }) => {
   const { running, waiting } = startWaiting(publish, { at: new Date(Date.now() + 1_000) });
   await waiting();

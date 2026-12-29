@@ -90,6 +90,32 @@ test("在發布面板填的內容會存檔，清單標成已發布", async ({ pa
   await expect(page.getByRole("link", { name: `開啟「${title}」（已發布）` })).toBeVisible();
 });
 
+test("在發布面板填預計發布，清單封面標出哪一天；發了就換成已發布", async ({ page, app }) => {
+  const { id, title } = await app.seed();
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "發布" }).click();
+  await page.getByLabel("預計發布").fill("2027-03-03T18:00");
+  await expect
+    .poll(async () => parsePostFile(id, await readSource(id)).meta.scheduled)
+    .toBe(new Date("2027-03-03T18:00").toISOString());
+
+  await page.goto("/");
+  const card = page.getByRole("listitem").filter({ hasText: title });
+  await expect(card.getByText("3/3 週三", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: `開啟「${title}」（預計 3/3 週三 18:00 發布）` }),
+  ).toBeVisible();
+
+  await files.updateMeta(id, { published: "2027-03-03T10:01:00.000Z" });
+  await page.reload();
+  await expect(card.getByText("已發布", { exact: true })).toBeVisible();
+  await expect(card.getByText("3/3 週三", { exact: true })).toHaveCount(0);
+  await page.goto(`/post/${id}`);
+  await page.getByRole("button", { name: "發布" }).click();
+  await expect(page.getByLabel("發布時間")).toBeVisible();
+  await expect(page.getByLabel("預計發布")).toHaveCount(0);
+});
+
 test("studio 開著時 publish-ig 寫回的網址，不會被之後的編輯洗掉", async ({ page, app }) => {
   const { id } = await app.seed();
   await page.goto(`/post/${id}`);

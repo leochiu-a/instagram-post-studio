@@ -47,6 +47,20 @@ export function EditorPublication({ meta, onChange }: EditorPublicationProps) {
         )}
       </div>
 
+      {state === "draft" && (
+        <Field>
+          <FieldLabel htmlFor="post-scheduled">預計發布</FieldLabel>
+          <Input
+            id="post-scheduled"
+            type="datetime-local"
+            max="9999-12-31T23:59"
+            value={toLocalInput(meta.scheduled)}
+            onChange={(event) => onChange({ scheduled: fromLocalInput(event.target.value) })}
+          />
+          <FieldDescription>只標在清單上，時間到不會自動發</FieldDescription>
+        </Field>
+      )}
+
       <Field>
         <FieldLabel htmlFor="post-published">發布時間</FieldLabel>
         <Input
