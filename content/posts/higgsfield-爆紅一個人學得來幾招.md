@@ -23,6 +23,7 @@ comment: |-
   SaaStr 訪談：https://www.saastr.com/500m-arr-60-engineers-cash-flow-positive-how-higgsfield-actually-runs-with-ceo-alex-mashrabov/
   Forbes 調查：https://www.forbes.com.au/news/innovation/racist-videos-and-payment-problems-the-dark-side-of-this-ai-startups-super-fast-growth/
 aiGenerated: true
+scheduled: "2027-01-11T10:00:00.000Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"

@@ -23,6 +23,8 @@ comment: |-
   Spotify Newsroom：https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/
   Hightouch：https://lifecycle-leaders.hightouch.com/p/what-marketers-miss-about-spotify-wrapped
 aiGenerated: true
+instagram: "https://www.instagram.com/p/DhfPTskk6Ft/"
+published: "2026-12-28T10:01:05.469Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"

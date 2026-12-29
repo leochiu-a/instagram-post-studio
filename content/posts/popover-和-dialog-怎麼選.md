@@ -5,15 +5,15 @@ topic: "前端"
 theme: "dark"
 created: "2026-12-22T04:00:00.000Z"
 caption: |-
-  自己刻的彈窗加了一層遮罩，背景是變暗了，按幾下 Tab 焦點還是會跑到後面的按鈕上。
+  以前自己刻彈窗，最煩的就是要處理遮罩跟 focus trap。如果漏掉 focus trap，使用者按幾下 Tab，focus 就會跑到後面的按鈕上。
 
-  瀏覽器內建的 dialog 跟 popover 都能做彈窗，差別在使用者需不需要回應。刪除確認要等他按了才能繼續，下拉選單不理它也沒差。
+  但現在瀏覽器都幫我們處理好了，只要用 dialog 的 showModal() 打開就可以。
 
-  這篇整理了兩者各幫你做了什麼、怎麼不寫 JS 就打開 dialog，還有 Safari 27.3 剛支援的 closedby，以及 modal 打開時 toast 按不到的坑。
+  不過原生的彈窗有 dialog 跟 popover 兩種，很容易分不清楚。我會用「使用者需不需要回應」來區分，像刪除確認一定要使用者回應，就用 dialog。而下拉選單不理它也沒關係，就用 popover。
 
-  「還沒儲存」的提醒為什麼連按兩次 Esc 就擋不住，還有 tooltip 該用哪一種 popover，圖裡放不下，寫在文章裡，連結在留言。
+  另外還有兩個坑，圖裡放不下。一個是 modal 開著的時候跳 toast，雖然看得到，但上面的按鈕會按不到。另一個是「還沒儲存」的提醒，如果使用者連按兩次 Esc，就會直接被跳過。
 
-  你們專案的彈窗是自己刻的，還是已經換成原生的了？
+  這兩個坑我都寫在文章裡，連結在留言。
 
   #前端 #前端開發 #網頁開發 #HTML #webdev #frontend #accessibility
 comment: |-
@@ -35,58 +35,62 @@ cta:
 
 ![](/post-images/popover-和-dialog-怎麼選/cover.webp)
 
-## 背景變暗，不等於 modal
+## modal 不只是多了一層遮罩
 
-自己用 div 刻彈窗，常常加一層半透明遮罩，把背景蓋暗就算完成。
+如果自己用 div 刻彈窗，通常會加一層半透明遮罩，然後就以為彈窗刻完了。
 
-但遮罩只擋得住滑鼠。按幾下 Tab，焦點就跑到後面的按鈕上，螢幕閱讀器也還讀得到整個頁面。
+雖然滑鼠點不到後面了，但按了幾下 Tab，**focus 會跑到後面的按鈕上**，螢幕閱讀器也還是讀得到後面的內容。
 
-Modal 是指頁面其他部分都變成 `inert`，點不到、Tab 不到，也讀不到。`<dialog>` 的 `showModal()` 會**一次處理好**，popover 則**永遠不是 modal**。
+如果用 `<dialog>` 的 `showModal()` 打開就沒有這個問題，後面整頁都會變成 `inert`，這種狀態才叫 modal。
 
-## 使用者需要回應嗎
+而 Popover 跟 Modal 最大的不同是，Popover 打開時不會擋住後面。
+
+## 用「使用者需要回應嗎」來區分
 
 ![](/post-images/popover-和-dialog-怎麼選/respond-or-not.webp)
 
-Dialog 是介面停下來問一件事，像店員走過來問你問題，你得回答，或至少說不用了。
+可以用「使用者需要回應嗎」來區分 Dialog 跟 Popover。
 
-Popover 比較像便利貼，看完點別的地方就消失，不理它也沒差。
+Dialog 就像店員走過來問你問題，你一定得回應，或至少說一聲不用了。
 
-## 瀏覽器各做了什麼
+Popover 比較像便利貼，看完不理它也沒關係。
+
+## Dialog 跟 popover 的差別
 
 ![](/post-images/popover-和-dialog-怎麼選/built-in.webp)
 
-`<dialog>` 是元素，本身就是對話框。`popover` 是屬性，掛在什麼元素上都可以，但**只加行為、不加語意**，做成選單要自己補 `role="menu"`。
+`<dialog>` 是一個元素，瀏覽器知道它是對話框，可以使用 `showModal()` 叫它出來。
+
+`popover` 是屬性，可以掛在任何元素上，但瀏覽器不知道你拿它來做什麼，做成選單需要**自己補** `role="menu"`。
 
 ## 開 dialog 不用寫 JS 了
 
 ![](/post-images/popover-和-dialog-怎麼選/invoker-commands.webp)
 
-以前 popover 寫 HTML 就能開，dialog 卻得用 JS 呼叫 `showModal()`。
+以前 popover 只寫 HTML 就能開，dialog 還要用 JS 呼叫 `showModal()`。
 
-現在用 `commandfor` 指定目標、`command` 指定動作就好，popover 也能這樣開，**主要瀏覽器都支援了**。
+但現在按鈕加上 `commandfor` 跟 `command` 就可以了，popover 也能用同一套寫法，**主要瀏覽器都支援了這個功能**。
 
-## 點背景就關掉 dialog
+## 點背景關掉 dialog
 
-Modal dialog 預設按 Esc 會關，點背景沒有反應。以前想點背景關閉，得自己判斷有沒有點在 dialog 外面。
+瀏覽器的設計是 dialog 預設按 Esc 會關閉，但點背景遮罩卻不會關閉。
 
-現在加上 `closedby="any"` 就好。之前一直缺 Safari，**12/14 推出的 Safari 27.3 也支援了**。
+所以以前想做點背景關閉，要自己判斷使用者是不是點在 dialog 外面。
 
-反過來，不想讓使用者按 Esc 就關掉，可以寫 `closedby="none"`，只留下你自己放的關閉按鈕。
+但現在加 `closedby="any"` 就好。
 
-## 看得到卻按不到的 toast
+之前就差 Safari，可喜可賀的是 **12/14 的 Safari 27.3 也支援了**。
 
-![](/post-images/popover-和-dialog-怎麼選/toast-inert.webp)
+如果連 Esc 都不想讓它關，就寫 `closedby="none"`，記得自己放關閉按鈕。
 
-Modal 打開時，再跳出一個放在 `<dialog>` 外面的 toast，它會顯示在最上面，但**按鈕點不到，焦點也進不去**。
+## 我會這樣選
 
-要在 modal 裡用的 popover，記得放進 `<dialog>` 裡面。Chrome 159 實測，放進去就能正常點。
+刪除確認、登入，使用者**沒回答就不能繼續**的，用 `<dialog>` 加 `showModal()`，這叫 modal dialog。
 
-## 怎麼選
+像 Gmail 的寫信視窗，要填寫但不用擋住頁面，用 `<dialog>` 加 `show()`，這叫非 modal dialog。
 
-刪除確認、登入這種**要先回應才能繼續**的，用 `<dialog>` 加 `showModal()`。
+下拉選單、月曆用 `popover`，不用理它也沒關係。
 
-要回應但不用擋住頁面，像 Gmail 的寫信視窗，用 `<dialog>` 加 `show()`。
+Toast 要用 `popover="manual"`，不然點一下旁邊就會關掉。
 
-下拉選單、月曆、toast 這種**不理也沒差**的，用 `popover`。
-
-Modal 也不是越多越好。Nielsen Norman Group 建議只用在必要的時候，像是不可逆的操作，或流程繼續下去非填不可的資訊。
+UX 研究機構 Nielsen Norman Group（NN/g）建議 modal 不要用太多，留給不可逆的操作，或不填就沒辦法往下走的資訊。

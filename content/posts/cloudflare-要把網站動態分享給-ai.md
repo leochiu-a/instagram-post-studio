@@ -22,6 +22,7 @@ comment: |-
   設定文件：https://developers.cloudflare.com/agent-readiness/features/page-insights/
   和 OpenAI 的試行結果：https://blog.cloudflare.com/cloudflare-openai-discovery-agentic-web/
 aiGenerated: true
+scheduled: "2027-01-04T10:00:00.000Z"
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
