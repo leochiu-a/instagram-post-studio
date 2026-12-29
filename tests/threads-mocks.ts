@@ -20,6 +20,9 @@ export async function openThreads(
     .route("https://www.threads.com/**", (route) =>
       route.fulfill({ contentType: "text/html", body: "Threads" }),
     );
+  await page
+    .context()
+    .route("https://x.com/**", (route) => route.fulfill({ contentType: "text/html", body: "X" }));
   await page.route("**/api/threads/suggestions", (route) =>
     route.fulfill({ json: saved.filter(({ status, doneAt }) => status === "open" || doneAt) }),
   );

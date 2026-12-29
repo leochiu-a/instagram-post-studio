@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 import { SuggestionRow } from "@/components/suggestion-row";
 import { ExperimentSummary } from "@/components/threads-experiment";
 import { NothingYet, Section, ThreadsMain } from "@/components/threads-parts";
+import { XQueue } from "@/components/x-queue";
 import { formatDayTime } from "@/lib/publication";
 import {
   DAILY_GOALS,
@@ -132,6 +133,8 @@ export function ThreadsToday() {
         <Week days={week} />
         <Followers followers={growth.followers} />
       </div>
+
+      <XQueue done={done} onUpdate={update} />
 
       {TASKS.map(({ task, title, empty }) => {
         const goal = DAILY_GOALS[task];

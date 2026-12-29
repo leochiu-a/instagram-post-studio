@@ -44,6 +44,8 @@ export interface Suggestion {
   status: "open" | "done" | "skipped";
   /** 什麼時候送出的，ISO 時間。算每天做了幾則用 */
   doneAt?: string;
+  /** 發完 Threads 的貼文，有沒有也發到 X。沒有這欄就是還沒決定 */
+  x?: "done" | "skipped";
 }
 
 /** 某一天的總追蹤數 */

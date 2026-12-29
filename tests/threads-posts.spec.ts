@@ -115,3 +115,44 @@ test("複製並打開：帶走整篇草稿、打開 Threads，那篇從清單消
   expect(changes).toEqual([["soon", { status: "done", draft: SOON.draft }]]);
   expect(await clipboard(page)).toBe(SOON.draft);
 });
+
+test("發完 Threads 就出現在同步到 X，帶過去的是整篇文字，今天頁也看得到", async ({ page }) => {
+  const changes = await open(page, [SOON]);
+  const queue = page.getByRole("region", { name: "同步到 X" });
+  await expect(row(page, "soon 的第一句")).toBeVisible();
+  await expect(queue).toBeHidden();
+
+  await row(page, "soon 的第一句").click();
+  const threads = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "複製並打開" }).click();
+  await threads;
+  await expect(queue).toContainText("soon 的第一句");
+  await expect(queue).toContainText("soon 要放的圖");
+  await page.getByRole("link", { name: "今天" }).click();
+  await expect(page.getByRole("heading", { name: "今天", level: 1 })).toBeVisible();
+
+  const x = page.waitForEvent("popup");
+  await queue.getByRole("button", { name: "帶到 X" }).click();
+  const url = new URL((await x).url());
+  expect(url.origin + url.pathname).toBe("https://x.com/intent/post");
+  expect(url.searchParams.get("text")).toBe(SOON.draft);
+  await expect(queue).toBeHidden();
+  expect(changes.at(-1)).toEqual(["soon", { x: "done" }]);
+});
+
+test("不發到 X 的收掉，按復原會回來；存不進去就不打開 X", async ({ page }) => {
+  const options: { failWith?: string } = {};
+  await page.clock.setFixedTime(new Date("2026-12-30T09:00:00"));
+  const sent: Suggestion = { ...SOON, status: "done", doneAt: "2026-12-30T01:00:00.000Z" };
+  await openThreads(page, "/threads/posts", [sent], options);
+  const queue = page.getByRole("region", { name: "同步到 X" });
+  await queue.getByRole("button", { name: "不發" }).click();
+  await expect(queue).toBeHidden();
+  await page.getByRole("button", { name: "復原" }).click();
+  await expect(queue).toBeVisible();
+
+  options.failWith = "寫不進去";
+  await queue.getByRole("button", { name: "帶到 X" }).click();
+  await expect(page.getByText("寫不進去")).toBeVisible();
+  expect(page.context().pages()).toHaveLength(1);
+});

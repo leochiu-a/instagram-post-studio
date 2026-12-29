@@ -30,6 +30,12 @@ const SuggestionsContext = createContext<{
   load: () => Promise<void>;
 } | null>(null);
 
+/** 把修改疊上去。x 是空字串就是清掉 */
+const withEdits = (
+  row: Suggestion,
+  { x = row.x, ...edits }: SuggestionChanges & Pick<Suggestion, "doneAt"> = {},
+): Suggestion => ({ ...row, ...edits, x: x || undefined });
+
 const SETTLED_MESSAGE = { done: "已複製，貼上就能送出", skipped: "已跳過" };
 
 /** 放在最外層：切去別頁或貼文編輯器再回來，沒存到的草稿還在，「復原」改的也是同一份清單 */
@@ -54,7 +60,7 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
       } while (saves.current !== savesBefore);
       const ids = new Set(rows.map(({ id }) => id));
       setSuggestions((current) => [
-        ...rows.map((row) => ({ ...row, ...unsaved.current.get(row.id) })),
+        ...rows.map((row) => withEdits(row, unsaved.current.get(row.id))),
         ...(current ?? []).filter(({ id }) => unsaved.current.has(id) && !ids.has(id)),
       ]);
       setError(null);
@@ -63,10 +69,10 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const apply = (id: string, changes: Partial<Suggestion>) =>
+  const apply = (id: string, changes: Parameters<typeof withEdits>[1]) =>
     setSuggestions(
       (current) =>
-        current?.map((each) => (each.id === id ? { ...each, ...changes } : each)) ?? null,
+        current?.map((each) => (each.id === id ? withEdits(each, changes) : each)) ?? null,
     );
 
   const update: UpdateSuggestion = async (id, { status, ...edits }) => {

@@ -45,7 +45,10 @@ function parse({ id: givenId, replyTo, note, draft, publishAt }: SuggestionInput
 /** 頁面列最近 7 天，多留一天才不會少掉最早那天的早上 */
 const RECENT_DAYS = 8;
 
-export type SuggestionChanges = Partial<Pick<Suggestion, "status" | "draft" | "publishAt">>;
+/** publishAt 和 x 給空字串就是清掉 */
+export type SuggestionChanges = Partial<Pick<Suggestion, "status" | "draft" | "publishAt">> & {
+  x?: NonNullable<Suggestion["x"]> | "";
+};
 
 export function createSuggestionFiles(root: string) {
   const path = join(root, SUGGESTIONS_FILE);
@@ -89,8 +92,8 @@ export function createSuggestionFiles(root: string) {
       return ids.filter((id) => savedById.has(id));
     });
 
-  /** 改草稿、排時間、標成處理過。publishAt 給空字串就是不排了 */
-  const update = (id: string, { publishAt, ...changes }: SuggestionChanges) =>
+  /** 改草稿、排時間、標成處理過、標成發到 X 了 */
+  const update = (id: string, { publishAt, x, ...changes }: SuggestionChanges) =>
     withLock(path, async () => {
       const suggestions = await readAll();
       const current = suggestions.find((each) => each.id === id);
@@ -100,6 +103,9 @@ export function createSuggestionFiles(root: string) {
       if (next.draft !== current.draft) next.edited = true;
       if (publishAt) next.publishAt = publishAt;
       if (publishAt === "") delete next.publishAt;
+      if (x) next.x = x;
+      // 退回去重發 Threads 的話，X 也要重新決定
+      if (x === "" || next.status !== "done") delete next.x;
       const problem = next.status === "done" ? draftProblem(next.draft) : null;
       if (problem) throw new StoreError(problem, 400);
 

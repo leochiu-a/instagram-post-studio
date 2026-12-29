@@ -161,6 +161,20 @@ test("排的時間存得進去也清得掉", async () => {
   expect((await files.list())[0]).toEqual({ ...POST, status: "open" });
 });
 
+test("發到 X 了沒存得進去也清得掉，退回去重發就重新決定", async () => {
+  const { suggest, update, files } = await workspace();
+  await suggest([POST]);
+  await update(POST.id, { status: "done" });
+  await update(POST.id, { x: "done" });
+  expect((await files.recent())[0].x).toBe("done");
+  await update(POST.id, { x: "" });
+  expect((await files.recent())[0]).not.toHaveProperty("x");
+
+  await update(POST.id, { x: "skipped" });
+  await update(POST.id, { status: "open" });
+  expect((await files.list())[0]).toEqual({ ...POST, status: "open" });
+});
+
 test("同時送兩個修改，兩個都留著", async () => {
   const { suggest, update, files, saved } = await workspace();
   await suggest([POST, reply("other")]);
@@ -215,6 +229,7 @@ test("改的內容不對或找不到那則，不會動到檔案", async () => {
     { status: "sent" },
     { draft: 1 },
     { publishAt: "明天" },
+    { x: "sent" },
     { status: "done", draft: " " },
     { status: "done", draft: "還有【待補：哪裡】" },
     { status: "done", draft: "字".repeat(501) },
@@ -228,7 +243,7 @@ test("改的內容不對或找不到那則，不會動到檔案", async () => {
 test("API 讀得到存檔的建議，找不到的回 404", async ({ request }) => {
   const list = await request.get("/api/threads/suggestions");
   // 只比對一不一樣：失敗時不把真的草稿印出來
-  const same = JSON.stringify(await list.json()) === JSON.stringify(await suggestionFiles.list());
+  const same = JSON.stringify(await list.json()) === JSON.stringify(await suggestionFiles.recent());
   expect(same).toBe(true);
 
   const missing = await request.patch("/api/threads/suggestions/no-such-suggestion", {

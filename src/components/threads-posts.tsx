@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { SuggestionRow } from "@/components/suggestion-row";
 import { NothingYet, ThreadsMain } from "@/components/threads-parts";
+import { XQueue } from "@/components/x-queue";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +42,7 @@ function PublishAt({ post, onUpdate }: { post: Suggestion; onUpdate: UpdateSugge
 }
 
 export function ThreadsPosts() {
-  const { suggestions, error, update } = useSuggestions();
+  const { suggestions, done, error, update } = useSuggestions();
   const now = useNow();
   /** 攤開的那篇，記的是攤開當時的樣子 */
   const [opened, setOpened] = useState<Suggestion | null>(null);
@@ -55,6 +56,7 @@ export function ThreadsPosts() {
 
   return (
     <ThreadsMain title="貼文排程">
+      <XQueue done={done} onUpdate={update} />
       {posts.length > 0 ? (
         <ul>
           {posts.map((post) => (
