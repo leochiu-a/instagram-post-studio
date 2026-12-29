@@ -79,7 +79,9 @@ export function createPost(request: Request, files: Files): Promise<Response> {
 export function savePost(slug: string, request: Request, files: Files): Promise<Response> {
   return respond(async () => {
     const body = await readJson(request);
-    return Response.json(await files.write(slug, asPost(body.post), asPublication(body.meta)));
+    await files.write(slug, asPost(body.post), asPublication(body.meta));
+    // 回傳磁碟上的樣子：存檔會整理空行，網頁要拿它分辨之後的改動是不是別人寫的
+    return Response.json(await files.read(slug));
   });
 }
 

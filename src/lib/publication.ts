@@ -27,6 +27,16 @@ export function publishState({ instagram, published }: PostFileMeta): PublishSta
   return instagram || published ? "published" : "draft";
 }
 
+/** 發了的看實際發布時間，還沒發的看預計。都沒有的排最前面，才看得到還有誰沒排 */
+function publishTime({ published, scheduled }: PostFileMeta): number {
+  const time = Date.parse(published || scheduled);
+  return Number.isNaN(time) ? Number.MAX_SAFE_INTEGER : time;
+}
+
+/** 清單的順序：發文時間新的在前，跟 IG 個人頁一樣。同時間的看誰後建立 */
+export const byPublishTime = (a: PostFileMeta, b: PostFileMeta) =>
+  publishTime(b) - publishTime(a) || b.created.localeCompare(a.created);
+
 /** instagram 欄位也可能是 pending:<id> 或 media:<id>，只有網址才能點 */
 export const publishedUrl = ({ instagram }: PostFileMeta) =>
   /^https?:\/\//.test(instagram) ? instagram : null;

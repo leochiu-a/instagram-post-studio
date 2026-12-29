@@ -131,19 +131,20 @@ pnpm publish-ig <slug> --at 18:00  # 現在看預覽、輸入 y，等到 18:00 �
 要先開著 dev server（port 3210）。金鑰放 `.env.local`，欄位與取得方式看
 [`.env.example`](.env.example)。內文寫在 frontmatter 的 `caption`（也可以在編輯器的「發布」面板改），`comment` 會在發布後
 自動補成第一則留言；`aiGenerated: true` 會向 Instagram 標示有 AI 生成的圖；`instagram` 與 `published` 是發布後
-自動寫回的網址與時間；`scheduled` 是預計發布的時間，標在清單的封面上，可以在「發布」面板填，用 `--at` 也會寫進去，
+自動寫回的網址與時間；`scheduled` 是預計發布的時間，標在清單的封面上（沒填的標「未排」），可以在「發布」面板填，用 `--at` 也會寫進去，
 只有 `--at` 會真的定時發。手動發的就在「發布」面板自己填；任一個有值就不會再發一次，清單上也會標成「已發布」。
-指令發完之後，已經開著的 studio 要重新整理才看得到。
+檔案被指令或 Claude 改了，開著的 studio 會自己更新，不用重新整理。
 
 Instagram 只收公開網址的圖，所以圖片會先放上 Cloudflare R2，發布完就刪。
 
 ## Threads
 
-左側選單的 Threads 有四頁：
+左側選單的 Threads 有五頁：
 
-- **回文** `/threads`：可以回的貼文和自己貼文底下的留言。挑一則點開，改好草稿按「複製並打開」自己貼上，或是跳過。
+- **今天** `/threads`：每天的任務，發 1 篇、回 5 則別人的貼文、回 3 則自己的留言，做完自動記下來。也看得到最近 7 天有沒有做滿、追蹤數，以及正在跑的實驗。
+- **回文** `/threads/replies`：可以回的貼文和自己貼文底下的留言。挑一則點開，改好草稿按「複製並打開」自己貼上，或是跳過。
 - **貼文排程** `/threads/posts`：寫好的貼文照時間排，時間到了會標出來。不會自動發。
-- **成效** `/threads/results`：每篇帶來多少瀏覽、檔案點擊與追蹤，以及哪幾篇爆了還沒寫後續。
+- **成效** `/threads/results`：每篇帶來多少瀏覽、檔案點擊與追蹤，哪幾篇爆了還沒寫後續，以及做過的實驗有沒有用。
 - **同行** `/threads/peers`：主題相近的帳號怎麼發文、哪幾篇值得看，以及你跟他們的差別。
 
 跟 Claude 說「幫我找可以回的 Threads」或「下一篇 Threads 寫什麼」就會準備好，流程在
@@ -155,11 +156,13 @@ Threads 的 API 沒有單篇的追蹤數，所以數字是請 Claude 從洞察�
 ```bash
 pnpm threads-suggest <today.json>   # 換一批回文建議、加進貼文排程，處理過的不會再出現
 pnpm threads-peers <peers.json>     # 換成這次看同行的結果
+pnpm threads-followers <followers.json>   # 併進每天的總追蹤數
+pnpm threads-experiment <experiment.json> # 開始一個實驗，一次只能跑一個
 pnpm threads-sync <snapshot.json>   # 併進收來的一批成效，並印出檔案點擊率的變化
 ```
 
 洞察頁大約 12 天後就不再顯示檔案點擊與追蹤，那時會沿用上次收到的值，點擊率也用當時的瀏覽數算。
-建議、排程、成效與同行都在 `content/threads/`，只留在本機、不進版控。
+建議、排程、成效、追蹤數、實驗與同行都在 `content/threads/`，只留在本機、不進版控。
 
 ## Reels
 

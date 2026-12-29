@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./posts";
 import type { Suggestion } from "../src/lib/threads/types";
 import { clipboard, openThreads } from "./threads-mocks";
 
@@ -25,7 +26,7 @@ const ALL = [ASKING, COMMENT, MAKING, POST];
 const row = (page: Page, name: string) => page.getByRole("button", { name });
 
 test("回文分成別人的貼文和自己的留言，全部列出來讓人挑", async ({ page }) => {
-  await openThreads(page, "/threads", ALL);
+  await openThreads(page, "/threads/replies", ALL);
 
   const others = page.getByRole("region", { name: "別人的貼文" }).getByRole("listitem");
   await expect(others).toHaveCount(2);
@@ -41,7 +42,7 @@ test("回文分成別人的貼文和自己的留言，全部列出來讓人挑",
 });
 
 test("可以先挑後面的，一次只攤開一則", async ({ page }) => {
-  await openThreads(page, "/threads", ALL);
+  await openThreads(page, "/threads/replies", ALL);
   await row(page, "我也做了一個小遊戲").click();
   await expect(page.getByRole("textbox", { name: "回覆草稿" })).toHaveValue("回 making 的草稿");
 
@@ -54,7 +55,7 @@ test("可以先挑後面的，一次只攤開一則", async ({ page }) => {
 });
 
 test("複製並打開：帶走改過的草稿、打開原文，那則從清單消失", async ({ page }) => {
-  const changes = await openThreads(page, "/threads", ALL);
+  const changes = await openThreads(page, "/threads/replies", ALL);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("我改過的句子");
 
@@ -70,7 +71,7 @@ test("複製並打開：帶走改過的草稿、打開原文，那則從清單�
 
 test("跳過會消失、不複製也不打開，按復原就回來", async ({ page }) => {
   const unfinished = { ...ASKING, draft: "【待補：哪裡】" };
-  const changes = await openThreads(page, "/threads", [unfinished, MAKING]);
+  const changes = await openThreads(page, "/threads/replies", [unfinished, MAKING]);
   await page.evaluate(() => navigator.clipboard.writeText("原本的"));
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("button", { name: "跳過" }).click();
@@ -87,7 +88,7 @@ test("跳過會消失、不複製也不打開，按復原就回來", async ({ pa
 });
 
 test("改到一半去看別則，回來還是改過的樣子，也存起來了", async ({ page }) => {
-  const changes = await openThreads(page, "/threads", ALL);
+  const changes = await openThreads(page, "/threads/replies", ALL);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await row(page, "我也做了一個小遊戲").click();
@@ -102,7 +103,7 @@ for (const [name, options] of [
   ["存不進去", { failWith: "存不進去" }],
 ] as const) {
   test(`${name}的時候切走再回來，改到一半的還在`, async ({ page }) => {
-    const changes = await openThreads(page, "/threads", ALL, options);
+    const changes = await openThreads(page, "/threads/replies", ALL, options);
     await row(page, "AI 怎麼做遊戲？").click();
     await page.getByRole("textbox").fill("改到一半");
     await row(page, "我也做了一個小遊戲").click();
@@ -115,7 +116,7 @@ for (const [name, options] of [
 }
 
 test("存不進去可以再試一次", async ({ page }) => {
-  const changes = await openThreads(page, "/threads", ALL, { failWith: "存不進去" });
+  const changes = await openThreads(page, "/threads/replies", ALL, { failWith: "存不進去" });
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await page.getByRole("button", { name: "再試一次" }).click();
@@ -126,7 +127,7 @@ test("存不進去可以再試一次", async ({ page }) => {
 
 test("存不進去之後又改了，存進去的是新的，舊的提示也收掉", async ({ page }) => {
   const options: { failWith?: string } = { failWith: "存不進去" };
-  const changes = await openThreads(page, "/threads", ALL, options);
+  const changes = await openThreads(page, "/threads/replies", ALL, options);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("第一次改");
   await expect(page.getByRole("button", { name: "再試一次" })).toBeVisible();
@@ -139,7 +140,7 @@ test("存不進去之後又改了，存進去的是新的，舊的提示也收�
 });
 
 test("沒存到的草稿，切到 Instagram 再回來還在", async ({ page }) => {
-  await openThreads(page, "/threads", ALL, { failWith: "存不進去" });
+  await openThreads(page, "/threads/replies", ALL, { failWith: "存不進去" });
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await expect(page.getByText("存不進去")).toBeVisible();
@@ -152,15 +153,16 @@ test("沒存到的草稿，切到 Instagram 再回來還在", async ({ page }) =
   await expect(page.getByRole("textbox")).toHaveValue("改到一半");
 });
 
-test("沒存到的草稿，打開貼文編輯器再回來還在", async ({ page }) => {
-  await openThreads(page, "/threads", ALL, { failWith: "存不進去" });
+test("沒存到的草稿，打開貼文編輯器再回來還在", async ({ page, app }) => {
+  const post = await app.seed();
+  await openThreads(page, "/threads/replies", ALL, { failWith: "存不進去" });
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await expect(page.getByText("存不進去")).toBeVisible();
 
   const menu = page.getByRole("navigation", { name: "主選單" });
   await menu.getByRole("link", { name: "貼文", exact: true }).click();
-  await page.locator('a[href^="/post/"]').first().click();
+  await page.getByRole("link", { name: new RegExp(post.title) }).click();
   await expect(page).toHaveURL(/\/post\//);
   await page.goBack();
   await menu.getByRole("link", { name: "回文" }).click();
@@ -183,7 +185,7 @@ async function leaveAndReturn(page: Page) {
 }
 
 test("人在別頁的時候放了新的一批，切回來就看得到，沒存到的草稿也還在", async ({ page }) => {
-  await openThreads(page, "/threads", [ASKING, MAKING], { failWith: "存不進去" });
+  await openThreads(page, "/threads/replies", [ASKING, MAKING], { failWith: "存不進去" });
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await expect(page.getByText("存不進去")).toBeVisible();
@@ -198,7 +200,7 @@ test("人在別頁的時候放了新的一批，切回來就看得到，沒存�
 });
 
 test("重新讀的時候剛好存了草稿，不會被讀到的舊內容蓋掉", async ({ page }) => {
-  await openThreads(page, "/threads", ALL);
+  await openThreads(page, "/threads/replies", ALL);
   await expect(row(page, "AI 怎麼做遊戲？")).toBeVisible();
   let reads = 0;
   await page.route("**/api/threads/suggestions", async (route) => {
@@ -224,7 +226,7 @@ for (const [name, first, second, retry] of [
 ] as const) {
   test(name, async ({ page }) => {
     const options: { failWith?: string; delay?: number } = { ...first };
-    const changes = await openThreads(page, "/threads", ALL, options);
+    const changes = await openThreads(page, "/threads/replies", ALL, options);
     await row(page, "AI 怎麼做遊戲？").click();
     const firstDone = page.waitForResponse(
       (response) =>
@@ -249,7 +251,7 @@ for (const [name, first, second, retry] of [
 
 test("上一次沒存到的草稿，跳過時一起存，復原後還在", async ({ page }) => {
   const options: { failWith?: string } = { failWith: "存不進去" };
-  const changes = await openThreads(page, "/threads", ALL, options);
+  const changes = await openThreads(page, "/threads/replies", ALL, options);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   await expect(page.getByRole("button", { name: "再試一次" })).toBeVisible();
@@ -261,7 +263,7 @@ test("上一次沒存到的草稿，跳過時一起存，復原後還在", async
 });
 
 test("複製並打開之後也能復原", async ({ page }) => {
-  await openThreads(page, "/threads", ALL);
+  await openThreads(page, "/threads/replies", ALL);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("button", { name: "複製並打開" }).click();
   await expect(row(page, "AI 怎麼做遊戲？")).toHaveCount(0);
@@ -273,13 +275,13 @@ test("讀不到清單就說原因，不說成沒有東西", async ({ page }) => 
   await page.route("**/api/threads/suggestions", (route) =>
     route.fulfill({ status: 500, json: { error: "檔案壞了" } }),
   );
-  await page.goto("/threads");
+  await page.goto("/threads/replies");
   await expect(page.getByText("讀取失敗")).toBeVisible();
   await expect(page.getByText("檔案壞了")).toBeVisible();
 });
 
 test("打完字馬上離開頁面，也存得到", async ({ page }) => {
-  const changes = await openThreads(page, "/threads", ALL);
+  const changes = await openThreads(page, "/threads/replies", ALL);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("textbox").fill("改到一半");
   // 真的重新整理的話，離開那一刻送出的請求 Playwright 攔不到；重新整理、關分頁都會先送這個事件
@@ -289,7 +291,7 @@ test("打完字馬上離開頁面，也存得到", async ({ page }) => {
 });
 
 test("跳過後換到別頁再回來，還是復原得了", async ({ page }) => {
-  await openThreads(page, "/threads", ALL);
+  await openThreads(page, "/threads/replies", ALL);
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("button", { name: "跳過" }).click();
   await expect(row(page, "AI 怎麼做遊戲？")).toHaveCount(0);
@@ -310,7 +312,7 @@ for (const [name, draft, message] of [
   ["是空的", " ", "還沒寫內容"],
 ] as const) {
   test(`草稿${name}就不帶走，改好才行`, async ({ page }) => {
-    await openThreads(page, "/threads", [{ ...ASKING, draft }]);
+    await openThreads(page, "/threads/replies", [{ ...ASKING, draft }]);
     await page.evaluate(() => navigator.clipboard.writeText("原本的"));
     await row(page, "AI 怎麼做遊戲？").click();
     await page.getByRole("button", { name: "複製並打開" }).click();
@@ -328,7 +330,7 @@ for (const [name, draft, message] of [
 }
 
 test("存不進去就留在清單裡、不打開 Threads，並說原因", async ({ page }) => {
-  await openThreads(page, "/threads", ALL, { failWith: "存不進去" });
+  await openThreads(page, "/threads/replies", ALL, { failWith: "存不進去" });
   await row(page, "AI 怎麼做遊戲？").click();
   await page.getByRole("button", { name: "複製並打開" }).click();
 
@@ -338,7 +340,7 @@ test("存不進去就留在清單裡、不打開 Threads，並說原因", async 
 });
 
 test("複製不了就不打開 Threads，也不算處理過", async ({ page }) => {
-  const changes = await openThreads(page, "/threads", ALL);
+  const changes = await openThreads(page, "/threads/replies", ALL);
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
   });
@@ -351,6 +353,6 @@ test("複製不了就不打開 Threads，也不算處理過", async ({ page }) =
 });
 
 test("沒有要回的時候說明怎麼開始", async ({ page }) => {
-  await openThreads(page, "/threads", [POST]);
+  await openThreads(page, "/threads/replies", [POST]);
   await expect(page.getByText("目前沒有要回的")).toBeVisible();
 });

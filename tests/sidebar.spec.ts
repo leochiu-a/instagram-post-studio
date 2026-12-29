@@ -4,7 +4,8 @@ import { openThreads } from "./threads-mocks";
 const PAGES = [
   ["Instagram", "貼文", "/"],
   ["Instagram", "Reels", "/reels"],
-  ["Threads", "回文", "/threads"],
+  ["Threads", "今天", "/threads"],
+  ["Threads", "回文", "/threads/replies"],
   ["Threads", "貼文排程", "/threads/posts"],
   ["Threads", "成效", "/threads/results"],
   ["Threads", "同行", "/threads/peers"],

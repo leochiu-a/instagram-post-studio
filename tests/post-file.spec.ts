@@ -92,6 +92,10 @@ test("在發布面板填的內容會存檔，清單標成已發布", async ({ pa
 
 test("在發布面板填預計發布，清單封面標出哪一天；發了就換成已發布", async ({ page, app }) => {
   const { id, title } = await app.seed();
+  await page.goto("/");
+  const card = page.getByRole("listitem").filter({ hasText: title });
+  await expect(card.getByText("未排", { exact: true })).toBeVisible();
+
   await page.goto(`/post/${id}`);
   await page.getByRole("button", { name: "發布" }).click();
   await page.getByLabel("預計發布").fill("2027-03-03T18:00");
@@ -100,8 +104,8 @@ test("在發布面板填預計發布，清單封面標出哪一天；發了就�
     .toBe(new Date("2027-03-03T18:00").toISOString());
 
   await page.goto("/");
-  const card = page.getByRole("listitem").filter({ hasText: title });
   await expect(card.getByText("3/3 週三", { exact: true })).toBeVisible();
+  await expect(card.getByText("未排", { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: `開啟「${title}」（預計 3/3 週三 18:00 發布）` }),
   ).toBeVisible();

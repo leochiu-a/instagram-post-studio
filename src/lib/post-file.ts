@@ -14,7 +14,7 @@ import { THEME_NAMES, type Post } from "./types";
 const DELIMITER = "---";
 
 export interface PostFileMeta {
-  /** 清單排序用。建立時寫進去之後就不再動它 —— 用 mtime 的話每打一個字就會跳到最前面。 */
+  /** 建立時間，寫進去之後就不再動。清單上發文時間一樣或都沒排的，後建立的在前 */
   created: string;
   /** 發到 Instagram 的內文與發布後自動補的第一則留言 */
   caption: string;

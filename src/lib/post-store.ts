@@ -3,18 +3,17 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { request } from "./api-client";
+import { onFilesChanged } from "./file-changes";
 import { removeImages } from "./image-upload";
 import { renumber, toMarkdown } from "./markdown";
 import type { PostEntry, PostFileMeta } from "./post-file";
-import type { Publication } from "./publication";
+import { byPublishTime, type Publication } from "./publication";
 import type { Post, Slide } from "./types";
 
 export interface PostCollection {
   posts: Record<string, Post>;
   /** 發布資訊，跟 posts 同一組 key */
   metas: Record<string, PostFileMeta>;
-  /** 清單的顯示順序，最新的在最前面 */
-  order: string[];
   /** 第一次讀完 content/posts 了沒。false 的時候不能顯示「找不到貼文」 */
   loaded: boolean;
 }
@@ -26,16 +25,26 @@ export interface PostCollection {
  * 寫入是「先改記憶體、再非同步存檔」：編輯器每打一個字都會呼叫 update()，
  * 等 round-trip 回來才更新畫面會直接卡住輸入。
  */
-let collection: PostCollection = { posts: {}, metas: {}, order: [], loaded: false };
+let collection: PostCollection = { posts: {}, metas: {}, loaded: false };
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const listener of listeners) listener();
 }
 
+let stopWatching = () => {};
+
 function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    stopWatching = onFilesChanged("posts", reload);
+    // 沒有人在看的期間檔案可能改過，回來時重讀一次
+    reload();
+  }
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) stopWatching();
+  };
 }
 
 // ── 寫回磁碟 ──────────────────────────────────────────────────────────────
@@ -48,6 +57,8 @@ const dirty = new Set<string>();
  * 而且存檔成功才清掉，所以前後兩次存檔交錯時不會掉欄位。
  */
 const dirtyMeta = new Map<string, Partial<Publication>>();
+/** 正在送出的貼文 */
+const saving = new Set<string>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 function schedule() {
@@ -65,8 +76,9 @@ async function flush(keepalive = false) {
       const post = collection.posts[id];
       if (!post) return;
       const meta = dirtyMeta.get(id);
+      saving.add(id);
       try {
-        await request(`/api/posts/${encodeURIComponent(id)}`, {
+        const saved = await request<PostEntry>(`/api/posts/${encodeURIComponent(id)}`, {
           method: "PUT",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ post, meta }),
@@ -74,10 +86,23 @@ async function flush(keepalive = false) {
         });
         // 存檔途中又改了的話，Map 裡已經是另一份，留給下一次
         if (dirtyMeta.get(id) === meta) dirtyMeta.delete(id);
+        onDisk.set(id, JSON.stringify(saved));
+        version += 1;
+        // 沒有送出的發布資訊以磁碟為準，publish-ig 可能剛寫了網址
+        if (collection.metas[id]) {
+          commit({
+            metas: {
+              ...collection.metas,
+              [id]: { ...saved.meta, ...meta, ...dirtyMeta.get(id) },
+            },
+          });
+        }
       } catch (error) {
         // 留在 dirty 裡，下一次編輯或關閉頁面時會再試一次
         dirty.add(id);
         toast.error("存檔失敗", { description: (error as Error).message });
+      } finally {
+        saving.delete(id);
       }
     }),
   );
@@ -95,27 +120,66 @@ function commit(next: Partial<Omit<PostCollection, "loaded">>, changed?: string)
 
 // ── 讀取 ──────────────────────────────────────────────────────────────────
 
+/** 上次看到磁碟上每一篇的內容。拿來分辨檔案是別的程式改的，還是自己剛存的 */
+const onDisk = new Map<string, string>();
+/** 正在刪除的貼文，重讀時還會讀到它的檔案 */
+const removing = new Set<string>();
+/** 磁碟或手上的資料每變一次就加一，讀到一半變了就要再讀一次 */
+let version = 0;
 let loading = false;
+
+/** 檔案有改動，例如 Claude 改了貼文 */
+function reload() {
+  version += 1;
+  void load();
+}
 
 async function load() {
   if (loading) return;
   loading = true;
 
   try {
-    const data = await request<PostEntry[]>("/api/posts");
-    const posts: Record<string, Post> = {};
-    const metas: Record<string, PostFileMeta> = {};
-    for (const { post, meta } of data) {
-      posts[post.id] = post;
-      metas[post.id] = meta;
-    }
-    collection = { posts, metas, order: data.map(({ post }) => post.id), loaded: true };
+    let data: PostEntry[];
+    let before: number;
+    do {
+      before = version;
+      data = await request<PostEntry[]>("/api/posts");
+    } while (version !== before);
+    collection = merge(data);
   } catch (error) {
-    toast.error("讀取貼文失敗", { description: (error as Error).message });
-    // 照樣標成 loaded：否則編輯器會永遠停在載入中，連錯誤都看不到
-    collection = { ...collection, loaded: true };
+    if (!collection.loaded) {
+      toast.error("讀取貼文失敗", { description: (error as Error).message });
+      // 照樣標成 loaded：否則編輯器會永遠停在載入中，連錯誤都看不到
+      collection = { ...collection, loaded: true };
+    }
+  } finally {
+    loading = false;
   }
   emit();
+}
+
+/**
+ * 只換掉被別的程式改過的貼文。自己剛存的那篇留著手上這份：讀回來的空行整理過、
+ * 頁面 id 也不一樣，換掉會打斷正在打的字。還沒存好的編輯同樣以手上的為準。
+ */
+function merge(data: PostEntry[]): PostCollection {
+  const posts: Record<string, Post> = {};
+  const metas: Record<string, PostFileMeta> = {};
+  for (const entry of data) {
+    const { id } = entry.post;
+    if (removing.has(id)) continue;
+    const mine = collection.posts[id];
+    const source = JSON.stringify(entry);
+    if (mine && (dirty.has(id) || saving.has(id) || onDisk.get(id) === source)) {
+      posts[id] = mine;
+      metas[id] = collection.metas[id];
+      continue;
+    }
+    onDisk.set(id, source);
+    posts[id] = entry.post;
+    metas[id] = entry.meta;
+  }
+  return { posts, metas, loaded: true };
 }
 
 /**
@@ -129,7 +193,6 @@ function flushOnHide() {
 
 function useCollection() {
   useEffect(() => {
-    void load();
     document.addEventListener("visibilitychange", flushOnHide);
     return () => document.removeEventListener("visibilitychange", flushOnHide);
   }, []);
@@ -147,7 +210,7 @@ export function useHydrated() {
 }
 
 export function usePostList() {
-  const { posts, metas, order } = useCollection();
+  const { posts, metas } = useCollection();
 
   /**
    * 檔名由 server 決定（標題轉 slug、撞名加序號），所以新增是等 round-trip
@@ -159,10 +222,11 @@ export function usePostList() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ title, draft }),
     });
+    onDisk.set(post.id, JSON.stringify({ post, meta }));
+    version += 1;
     commit({
       posts: { ...collection.posts, [post.id]: post },
       metas: { ...collection.metas, [post.id]: meta },
-      order: [post.id, ...collection.order],
     });
     return post.id;
   }, []);
@@ -172,19 +236,22 @@ export function usePostList() {
     delete rest[id];
     dirty.delete(id);
     dirtyMeta.delete(id);
-    commit({
-      posts: rest,
-      order: collection.order.filter((each) => each !== id),
-    });
+    removing.add(id);
+    commit({ posts: rest });
 
     // 檔案與它整個圖片資料夾都由 server 收掉
-    void request(`/api/posts/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(
-      (error: Error) => toast.error("刪除失敗", { description: error.message }),
-    );
+    void request(`/api/posts/${encodeURIComponent(id)}`, { method: "DELETE" })
+      .catch((error: Error) => toast.error("刪除失敗", { description: error.message }))
+      .finally(() => {
+        removing.delete(id);
+        version += 1;
+      });
   }, []);
 
   return {
-    entries: order.filter((id) => posts[id]).map((id) => ({ post: posts[id], meta: metas[id] })),
+    entries: Object.values(posts)
+      .map((post) => ({ post, meta: metas[post.id] }))
+      .toSorted((a, b) => byPublishTime(a.meta, b.meta)),
     addPost,
     removePost,
   };

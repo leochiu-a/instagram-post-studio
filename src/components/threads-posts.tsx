@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { SuggestionRow } from "@/components/suggestion-row";
 import { NothingYet, ThreadsMain } from "@/components/threads-parts";
 import { Badge } from "@/components/ui/badge";
@@ -9,16 +9,7 @@ import { Label } from "@/components/ui/label";
 import { formatDayTime } from "@/lib/publication";
 import type { Suggestion } from "@/lib/threads/types";
 import { type UpdateSuggestion, useSuggestions } from "@/lib/threads/use-suggestions";
-
-/** 現在幾點，每半分鐘更新：頁面會一直開著等時間到 */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
+import { useNow } from "@/lib/use-now";
 
 /** 離開欄位才存：打到一半就存的話，這篇會在清單裡跳來跳去 */
 function PublishAt({ post, onUpdate }: { post: Suggestion; onUpdate: UpdateSuggestion }) {

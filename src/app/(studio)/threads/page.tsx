@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ThreadsReplies } from "@/components/threads-replies";
+import { ThreadsToday } from "@/components/threads-today";
 
-export const metadata: Metadata = { title: "Threads 回文 · Post Studio" };
+export const metadata: Metadata = { title: "Threads 今天 · Post Studio" };
 
-export default function ThreadsRepliesPage() {
-  return <ThreadsReplies />;
+export default function ThreadsTodayPage() {
+  return <ThreadsToday />;
 }

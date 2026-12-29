@@ -43,6 +43,9 @@ const POSTS = [REPOST, GAME, MAKING_OF, NEWS, OPINION];
 /** 頁面吃假的 API 回應，不讀也不寫 content/threads 裡真正的成效 */
 async function open(page: Page, posts: ThreadsPost[]) {
   await page.route("**/api/threads", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/threads/growth", (route) =>
+    route.fulfill({ json: { followers: [], experiments: [], postedAt: [] } }),
+  );
   await page.goto("/threads/results");
 }
 

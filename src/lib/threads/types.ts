@@ -42,6 +42,33 @@ export interface Suggestion {
   /** 打算什麼時候發，本機時間 `2026-12-30T12:00`。只有貼文會排，沒有就是還沒排 */
   publishAt?: string;
   status: "open" | "done" | "skipped";
+  /** 什麼時候送出的，ISO 時間。算每天做了幾則用 */
+  doneAt?: string;
+}
+
+/** 某一天的總追蹤數 */
+export interface FollowerDay {
+  /** `2026-12-29` */
+  date: string;
+  followers: number;
+}
+
+/** 一次只改一件事，看漲追蹤有沒有變快 */
+export interface Experiment {
+  /** 想知道什麼 */
+  question: string;
+  /** 這段期間改變什麼 */
+  change: string;
+  startsOn: string;
+  days: number;
+}
+
+/** 「今天」頁與實驗要的資料 */
+export interface Growth {
+  followers: FollowerDay[];
+  experiments: Experiment[];
+  /** 每篇貼文的發布時間 */
+  postedAt: string[];
 }
 
 /** 主題相近、值得學的帳號 */

@@ -66,7 +66,7 @@ export function createPostFiles(root: string) {
     return parsePostFile(slug, await readFile(path, "utf8"));
   }
 
-  /** 清單：新的在前。排序鍵是 frontmatter 的 created，不是檔案的 mtime。 */
+  /** 全部的貼文，不照順序。清單頁自己排，改了日期才會馬上換位置 */
   async function list(): Promise<PostEntry[]> {
     if (!(await exists(postsDir))) return [];
     const names = await readdir(postsDir);
@@ -75,9 +75,7 @@ export function createPostFiles(root: string) {
         .filter((name) => name.endsWith(".md"))
         .map((name) => read(name.slice(0, -3)).catch(() => null)),
     );
-    return entries
-      .filter((entry): entry is PostEntry => entry !== null)
-      .toSorted((a, b) => b.meta.created.localeCompare(a.meta.created));
+    return entries.filter((entry): entry is PostEntry => entry !== null);
   }
 
   /**

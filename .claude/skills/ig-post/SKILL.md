@@ -24,7 +24,7 @@ title: "Chrome Built-in AI 與 WebMCP" # 清單上的名字，不是封面大標
 handle: "@leo.web.dev"
 topic: "AI 開發" # 頁首右邊的標籤，只能是：前端 / 後端 / AI 開發 / 雙週報 / 產品思維
 theme: "blue" # 配色跟著 topic：前端、後端 dark；AI 開發、雙週報 light；產品思維 blue
-created: "2026-08-30T15:08:50.000Z" # 清單排序用，建立後不再動它
+created: "2026-08-30T15:08:50.000Z" # 建立時間，寫了就不再動
 cta:
   subhead: "分享給你的朋友吧！"
   headline: "這篇貼文對你有幫助嗎？"
@@ -46,7 +46,9 @@ cta:
 `pnpm publish-ig <slug> --dry-run` 看預覽；拿掉 `--dry-run` 是真的公開發布，
 只有使用者自己能按。圖裡有 AI 生成的就加 `aiGenerated: true`，發布時會向 Instagram
 標示。`instagram` 與 `published` 是發布後自動寫的（手動發的由使用者在 studio 填），不要自己加。
-`scheduled` 是預計發布的時間（ISO），標在清單封面上；使用者說了哪天發才寫，不要自己猜。
+`scheduled` 是預計發布的時間（ISO），標在清單封面上，**每篇還沒發的都要有**。使用者沒說哪天，
+就排在現有最晚一篇之後的下一個週一、三、五 18:00（台灣時間）；內容有截止日的要排在那之前，
+同主題的不要連著發。排好告訴使用者是哪一天。
 
 ### 已發布的貼文改 caption
 

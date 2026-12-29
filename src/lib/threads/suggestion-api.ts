@@ -25,7 +25,7 @@ function asChanges({ status, draft, publishAt }: Record<string, unknown>): Sugge
 }
 
 export function listSuggestions(files: Files): Promise<Response> {
-  return respond(async () => Response.json(await files.list()));
+  return respond(async () => Response.json(await files.recent()));
 }
 
 export function updateSuggestion(id: string, request: Request, files: Files): Promise<Response> {

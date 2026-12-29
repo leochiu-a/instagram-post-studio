@@ -1,8 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { ExperimentSummary } from "@/components/threads-experiment";
 import { NothingYet, Section, ThreadsMain } from "@/components/threads-parts";
-import { request } from "@/lib/api-client";
 import {
   awaitingFollowUp,
   byCategory,
@@ -11,6 +11,8 @@ import {
   type Rate,
 } from "@/lib/threads/review";
 import { type ThreadsPost, threadsUrl } from "@/lib/threads/types";
+import { useGrowth } from "@/lib/threads/use-growth";
+import { useThreadsData } from "@/lib/threads/use-threads-data";
 import { cn } from "@/lib/utils";
 
 const NO_DATA = "無資料";
@@ -185,23 +187,36 @@ function Review({ posts }: { posts: ThreadsPost[] }) {
   );
 }
 
-export function ThreadsResults() {
-  const [posts, setPosts] = useState<ThreadsPost[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+/** 做過的實驗，新的在前。讀不到就不列，不擋住成效 */
+function Experiments() {
+  const { growth } = useGrowth();
+  if (!growth || growth.experiments.length === 0) return null;
+  return (
+    <Section title="實驗" hint="一次只改一件事，看平均每天多幾個追蹤。">
+      <ul className="flex flex-col">
+        {growth.experiments.map((experiment) => (
+          <li key={experiment.startsOn} className="border-b py-4 first:pt-1 last:border-0">
+            <ExperimentSummary experiment={experiment} followers={growth.followers} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
-  useEffect(() => {
-    request<ThreadsPost[]>("/api/threads").then(setPosts, (reason: Error) =>
-      setError(reason.message),
-    );
-  }, []);
+export function ThreadsResults() {
+  const { data: posts, error } = useThreadsData<ThreadsPost[]>("/api/threads");
 
   return (
     <ThreadsMain title="成效">
       {posts && posts.length > 0 ? (
-        <Review posts={posts} />
+        <>
+          <Experiments />
+          <Review posts={posts} />
+        </>
       ) : (
         <NothingYet
-          loading={posts === null}
+          loading={posts === undefined}
           error={error}
           title="還沒有 Threads 成效"
           hint="跟 Claude 說「更新 Threads 成效」，收完就會出現在這裡。"

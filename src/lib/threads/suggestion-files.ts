@@ -42,6 +42,9 @@ function parse({ id: givenId, replyTo, note, draft, publishAt }: SuggestionInput
   } as Suggestion;
 }
 
+/** 頁面列最近 7 天，多留一天才不會少掉最早那天的早上 */
+const RECENT_DAYS = 8;
+
 export type SuggestionChanges = Partial<Pick<Suggestion, "status" | "draft" | "publishAt">>;
 
 export function createSuggestionFiles(root: string) {
@@ -50,6 +53,14 @@ export function createSuggestionFiles(root: string) {
 
   /** 還沒處理的 */
   const list = async () => (await readAll()).filter(({ status }) => status === "open");
+
+  /** 還沒處理的，加上最近送出的：頁面要算這幾天做了幾則 */
+  const recent = async () => {
+    const since = new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString();
+    return (await readAll()).filter(
+      ({ status, doneAt }) => status === "open" || (doneAt !== undefined && doneAt >= since),
+    );
+  };
 
   /**
    * 收新的一批，回傳已經有、所以沒動的 id。
@@ -92,6 +103,9 @@ export function createSuggestionFiles(root: string) {
       const problem = next.status === "done" ? draftProblem(next.draft) : null;
       if (problem) throw new StoreError(problem, 400);
 
+      if (next.status !== "done") delete next.doneAt;
+      else if (current.status !== "done") next.doneAt = new Date().toISOString();
+
       await writeJson(
         path,
         suggestions.map((each) => (each === current ? next : each)),
@@ -99,7 +113,7 @@ export function createSuggestionFiles(root: string) {
       return next;
     });
 
-  return { list, add, update };
+  return { list, recent, add, update };
 }
 
 export const suggestionFiles = createSuggestionFiles(process.cwd());

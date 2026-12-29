@@ -5,6 +5,7 @@ import {
   ChartNoAxesColumnIcon,
   ClapperboardIcon,
   LayoutGridIcon,
+  ListChecksIcon,
   MenuIcon,
   MessageCircleReplyIcon,
   UsersIcon,
@@ -26,7 +27,8 @@ const GROUPS = [
   {
     name: "Threads",
     pages: [
-      { href: "/threads", name: "回文", Icon: MessageCircleReplyIcon },
+      { href: "/threads", name: "今天", Icon: ListChecksIcon },
+      { href: "/threads/replies", name: "回文", Icon: MessageCircleReplyIcon },
       { href: "/threads/posts", name: "貼文排程", Icon: CalendarClockIcon },
       { href: "/threads/results", name: "成效", Icon: ChartNoAxesColumnIcon },
       { href: "/threads/peers", name: "同行", Icon: UsersIcon },

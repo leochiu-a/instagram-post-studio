@@ -77,18 +77,19 @@ function stateLabel(meta: PostFileMeta) {
     : PUBLISH_LABEL[state];
 }
 
-/** 封面右上角的發布標示：發了沒、預計哪天發。還沒排的不標，格線上才一眼看得出差別 */
+/** 封面右上角的發布標示：發了沒、預計哪天發。每篇都該有日期，沒排的也標出來 */
 function PublishBadge({ meta }: { meta: PostFileMeta }) {
   const state = publishState(meta);
-  if (state === "draft" && !meta.scheduled) return null;
+  const draftLabel = meta.scheduled ? formatDay(meta.scheduled) : "未排";
   return (
     <span
       className={cn(
         "rounded px-1.5 py-0.5 text-[0.65rem] font-medium text-white",
         { published: "bg-emerald-700", pending: "bg-amber-700", draft: "bg-blue-700" }[state],
+        state === "draft" && !meta.scheduled && "bg-red-700",
       )}
     >
-      {state === "draft" ? formatDay(meta.scheduled) : PUBLISH_LABEL[state]}
+      {state === "draft" ? draftLabel : PUBLISH_LABEL[state]}
     </span>
   );
 }

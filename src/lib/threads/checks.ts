@@ -18,3 +18,7 @@ export const isPostId = (value: unknown): value is string =>
 /** 本機時間 `2026-12-30T12:00`。轉成時間再寫回來要一樣：02-30 這種不存在的日期會不一樣 */
 export const isLocalTime = (value: unknown): value is string =>
   isText(value) && formatAt(new Date(value)).replace(" ", "T") === value;
+
+/** 日期 `2026-12-30` */
+export const isDay = (value: unknown): value is string =>
+  isText(value) && isLocalTime(`${value}T00:00`);

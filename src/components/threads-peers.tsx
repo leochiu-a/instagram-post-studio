@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { NothingYet, Section, ThreadsMain } from "@/components/threads-parts";
-import { request } from "@/lib/api-client";
 import { type Peer, type PeerReview, threadsUrl } from "@/lib/threads/types";
+import { useThreadsData } from "@/lib/threads/use-threads-data";
 
 const LINK =
   "focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-3";
@@ -87,14 +86,7 @@ function Review({ review }: { review: PeerReview }) {
 
 export function ThreadsPeers() {
   /** undefined 是還在讀，null 是還沒看過 */
-  const [review, setReview] = useState<PeerReview | null>();
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    request<PeerReview | null>("/api/threads/peers").then(setReview, (reason: Error) =>
-      setError(reason.message),
-    );
-  }, []);
+  const { data: review, error } = useThreadsData<PeerReview | null>("/api/threads/peers");
 
   return (
     <ThreadsMain title="同行">

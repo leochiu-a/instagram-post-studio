@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { isCount, isLocalTime, isPostId, isRecord, isText } from "./checks";
+import { isCount, isDay, isPostId, isRecord, isText } from "./checks";
 import { readJson, writeJson } from "./json-file";
 import type { PeerReview } from "./types";
 
@@ -31,8 +31,7 @@ function problemsIn(review: unknown): string[] {
   if (!isRecord(review)) return ["整份要是一個 JSON 物件"];
   const { checkedOn, gaps, peers } = review;
   const problems: string[] = [];
-  if (!isText(checkedOn) || !isLocalTime(`${checkedOn}T00:00`))
-    problems.push("checkedOn 要像 2026-12-29");
+  if (!isDay(checkedOn)) problems.push("checkedOn 要像 2026-12-29");
   if (!Array.isArray(gaps) || !gaps.every(isGap)) problems.push("gaps 每一條要有 title、detail");
   if (!Array.isArray(peers) || peers.length === 0) return [...problems, "peers 至少要有一個帳號"];
   for (const [index, peer] of peers.entries()) {

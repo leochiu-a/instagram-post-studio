@@ -11,6 +11,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { request } from "@/lib/api-client";
+import { onFilesChanged } from "@/lib/file-changes";
 import type { SuggestionChanges } from "./suggestion-files";
 import type { Suggestion } from "./types";
 
@@ -22,6 +23,8 @@ type Edits = Omit<SuggestionChanges, "status">;
 const SuggestionsContext = createContext<{
   /** 還沒處理的，null 是還在讀 */
   suggestions: Suggestion[] | null;
+  /** 最近送出的 */
+  done: Suggestion[];
   error: string | null;
   update: UpdateSuggestion;
   load: () => Promise<void>;
@@ -60,7 +63,7 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const apply = (id: string, changes: SuggestionChanges) =>
+  const apply = (id: string, changes: Partial<Suggestion>) =>
     setSuggestions(
       (current) =>
         current?.map((each) => (each.id === id ? { ...each, ...changes } : each)) ?? null,
@@ -72,8 +75,9 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
     const sent: Edits = { ...unsaved.current.get(id), ...edits };
     unsaved.current.set(id, sent);
     const errorToast = `unsaved-${id}`;
+    let saved: Suggestion;
     try {
-      await request(`/api/threads/suggestions/${encodeURIComponent(id)}`, {
+      saved = await request<Suggestion>(`/api/threads/suggestions/${encodeURIComponent(id)}`, {
         method: "PATCH",
         body: JSON.stringify({ ...sent, status }),
         // 關掉分頁那一刻送出的也要送完
@@ -95,7 +99,7 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
       unsaved.current.delete(id);
       toast.dismiss(errorToast);
     }
-    if (status) apply(id, { status });
+    if (status) apply(id, { status, doneAt: saved.doneAt });
     // 換過頁的話，處理完的那則已經不在手上的清單裡，要讀回來
     if (status === "open") void load();
     if (status === "done" || status === "skipped") {
@@ -107,20 +111,22 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
   };
 
   const open = suggestions?.filter(({ status }) => status === "open") ?? null;
+  const done = suggestions?.filter(({ status }) => status === "done") ?? [];
   return (
-    <SuggestionsContext value={{ suggestions: open, error, update, load }}>
+    <SuggestionsContext value={{ suggestions: open, done, error, update, load }}>
       {children}
     </SuggestionsContext>
   );
 }
 
-/** 每次進到用它的頁面都重新讀：網站開著的時候，指令會放新的一批進來 */
+/** 每次進到用它的頁面都重新讀，頁面開著時檔案有改動也會重讀 */
 export function useSuggestions() {
   const context = useContext(SuggestionsContext);
   if (!context) throw new Error("useSuggestions 要放在 SuggestionsProvider 裡面");
   const { load } = context;
   useEffect(() => {
     void load();
+    return onFilesChanged("threads", () => void load());
   }, [load]);
   return context;
 }
